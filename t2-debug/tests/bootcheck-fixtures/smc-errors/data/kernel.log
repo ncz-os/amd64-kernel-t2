@@ -1,0 +1,5 @@
+[    0.000000] Linux version 7.2.9-1-t2-trixie (root@hydra) (gcc 14.2.0) #1 SMP PREEMPT_DYNAMIC
+[    1.234567] t2smc 0000:00:1f.0: ready (fans=2)
+[    2.000000] t2smc 0000:00:1f.0: read error: len mismatch (want 16 got 15)
+[    2.100000] t2smc 0000:00:1f.0: read error: length mismatch (want 16 got 15)
+[    3.000000] usb 1-2: new high-speed USB device number 3 using xhci_hcd

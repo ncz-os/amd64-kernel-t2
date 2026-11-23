@@ -1,0 +1,22 @@
+#!/bin/bash
+# ncz-t2-sbs-late — DEBUG-entry ordering test. On 7.3 the ACPI Smart Battery
+# probe (sbshc/sbs, embedded-controller traffic, ~430 ms) overlapped the
+# t2bce_core firmware handshake and the handshake timed out (-110); with the
+# battery drivers blocked the handshake succeeded in 62 ms. This loads the
+# battery drivers only after t2bce_core has bound the BCE function, i.e. the
+# order 7.2.8-3 happens to use. Started only via systemd.wants= on a DEBUG
+# entry whose cmdline also has modprobe.blacklist=sbs,sbshc (the blacklist
+# stops udev autoloading; loading by name here is not affected).
+set -u
+for i in $(seq 1 300); do
+    ls /sys/bus/pci/drivers/t2bce_core/ 2>/dev/null | grep -q '^0000:' && break
+    sleep 0.1
+done
+if ls /sys/bus/pci/drivers/t2bce_core/ 2>/dev/null | grep -q '^0000:'; then
+    echo "ncz-t2-sbs-late: t2bce_core bound after ~$((i / 10)) s; loading sbshc, sbs"
+else
+    echo "ncz-t2-sbs-late: t2bce_core NOT bound after 30 s; loading sbshc, sbs anyway"
+fi
+sleep 1
+modprobe sbshc && modprobe sbs
+echo "ncz-t2-sbs-late: rc=$? power_supply: $(ls /sys/class/power_supply | tr '\n' ' ')"

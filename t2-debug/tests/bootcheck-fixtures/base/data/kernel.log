@@ -1,0 +1,8 @@
+[    0.000000] Linux version 7.2.9-1-t2-trixie (root@hydra) (gcc 14.2.0) #1 SMP PREEMPT_DYNAMIC
+[    0.100000] Command line: BOOT_IMAGE=/vmlinuz-7.2.9-1-t2-trixie root=PARTUUID=fe00b9ef-21df-4447-9ce7-1d2cf7fc2c6f
+[    1.234567] t2smc 0000:00:1f.0: ready (fans=2)
+[    2.000000] amdgpu 0000:01:00.0: initialized
+[    3.000000] printk: debug: BUG: at init/main.c:1234 (debug printk, not a real BUG)
+[    3.100000] initcall trace_foo+0x0/0x10 returned 0 after 1 usecs Oops: from initcall tracing
+[    4.000000] usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[    4.500000] input: Apple Inc. Apple Internal Keyboard / Trackpad as /devices/pci0000:00/input/input3

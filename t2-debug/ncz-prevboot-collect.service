@@ -1,0 +1,12 @@
+[Unit]
+Description=NCZ T2 debug: archive the previous boot's journal and pstore
+After=systemd-journal-flush.service systemd-pstore.service local-fs.target
+Wants=systemd-journal-flush.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ncz-prevboot-collect
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

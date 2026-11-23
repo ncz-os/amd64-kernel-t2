@@ -1,0 +1,6 @@
+# build-host active set: DEBUG 14 base only, as the cross-machine control (pruned). Full list: entries.tsv
+# ncz-t2-debug-stage spec: title<TAB>kernel release<TAB>console profile (serial|tty|noefivars)<TAB>optional extra cmdline tokens
+# serial = console=ttyS0,115200 console=tty0 (same consoles as the earlier failing tests)
+# tty    = console=tty0 only (removes the 7.3 nbcon 8250 console on the real LPSS UART)
+# noefivars = serial + modprobe.blacklist=efivarfs,efi_pstore (skips the initramfs EFI variable reads)
+DEBUG 14  -  rc5-2 ACPI smart battery (sbs/sbshc) blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc t2bce_core.dyndbg=+p systemd.wants=ncz-netlog.service

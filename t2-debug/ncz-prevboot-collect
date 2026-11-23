@@ -1,0 +1,60 @@
+#!/bin/bash
+# ncz-prevboot-collect — run once per boot (ncz-prevboot-collect.service).
+#
+# T2 test boots that fail tend to die as a hard power cut from the T2 with no
+# panic, so pstore stays empty and nothing ships over the network. What CAN
+# survive is whatever journald had already synced to /var/log/journal before
+# the cut (see 20-ncz-diag-sync.conf, SyncIntervalSec=1s). This collector
+# archives, on the NEXT successful boot:
+#   - a ledger line for every boot that reached this service
+#   - the previous boot's full journal and kernel log, if one exists
+#   - anything in pstore (systemd-pstore moves it to /var/lib/systemd/pstore)
+# A test boot that shows NO ledger line and NO journal boot entry died before
+# the root filesystem was writable; the operator's photo is then the only
+# evidence.
+set -uo pipefail
+
+OUT=${NCZ_PREVBOOT_OUT:-/var/log/ncz-prevboot}
+KEEP=40
+mkdir -p "$OUT"
+now=$(date -Is)
+cur_boot=$(cat /proc/sys/kernel/random/boot_id | tr -d -)
+kver=$(uname -r)
+cmdline=$(cat /proc/cmdline)
+
+printf '%s\t%s\t%s\t%s\n' "$now" "$cur_boot" "$kver" "$cmdline" >>"$OUT/ledger.tsv"
+
+prev_line=$(journalctl --list-boots --no-pager -q 2>/dev/null | awk '$1 == "-1" {print; exit}')
+dir="$OUT/$(date +%Y%m%d-%H%M%S)-${cur_boot:0:8}"
+mkdir -p "$dir"
+{
+    echo "collected=$now"
+    echo "current_boot=$cur_boot kernel=$kver"
+    echo "previous_boot_line=${prev_line:-<none>}"
+} >"$dir/SUMMARY"
+journalctl --list-boots --no-pager >"$dir/list-boots.txt" 2>&1
+
+if [ -n "$prev_line" ]; then
+    journalctl -b -1 -o short-monotonic --no-pager -n 40000 >"$dir/prev-boot-journal.txt" 2>&1
+    journalctl -b -1 -k -o short-monotonic --no-pager -n 40000 >"$dir/prev-boot-kernel.txt" 2>&1
+    {
+        echo "prev_kernel_banner=$(grep -m1 'Linux version' "$dir/prev-boot-kernel.txt" | sed 's/.*Linux version //' | cut -d' ' -f1)"
+        echo "prev_cmdline=$(grep -m1 'Command line:' "$dir/prev-boot-kernel.txt" | sed 's/.*Command line: //')"
+        echo "prev_last_entry=$(tail -n1 "$dir/prev-boot-journal.txt")"
+        echo "prev_lines=$(wc -l <"$dir/prev-boot-journal.txt")"
+    } >>"$dir/SUMMARY"
+    tail -n 80 "$dir/prev-boot-journal.txt" >"$dir/prev-boot-last80.txt"
+fi
+
+for src in /sys/fs/pstore /var/lib/systemd/pstore; do
+    if [ -d "$src" ] && [ -n "$(ls -A "$src" 2>/dev/null)" ]; then
+        mkdir -p "$dir/pstore"
+        cp -a "$src"/. "$dir/pstore/" 2>/dev/null || true
+        echo "pstore_found_in=$src" >>"$dir/SUMMARY"
+    fi
+done
+[ -d "$dir/pstore" ] || echo "pstore=empty" >>"$dir/SUMMARY"
+
+# Keep the newest $KEEP archives.
+ls -1dt "$OUT"/20*-* 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -rf --
+exit 0

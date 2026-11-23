@@ -1,0 +1,11 @@
+[Unit]
+Description=NCZ T2 debug: stream journal and telemetry to a TCP receiver
+# Not enabled; pulled in only by systemd.wants=ncz-netlog.service on a
+# DEBUG boot entry. Starts early and keeps retrying until the network is up.
+DefaultDependencies=no
+After=systemd-journald.service
+
+[Service]
+ExecStart=/usr/local/sbin/ncz-netlog
+Restart=always
+RestartSec=1

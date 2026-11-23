@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fixture stub for dkms: prints $NCZ_TEST_DATA/dkms-status.
+if [ -n "${NCZ_TEST_DATA:-}" ] && [ -r "$NCZ_TEST_DATA/dkms-status" ]; then
+    cat "$NCZ_TEST_DATA/dkms-status"
+fi
+exit 0

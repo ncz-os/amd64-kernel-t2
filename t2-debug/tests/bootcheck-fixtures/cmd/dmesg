@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fixture stub for dmesg: prints $NCZ_TEST_DATA/kernel.log.
+if [ -n "${NCZ_TEST_DATA:-}" ] && [ -r "$NCZ_TEST_DATA/kernel.log" ]; then
+    cat "$NCZ_TEST_DATA/kernel.log"
+fi
+exit 0

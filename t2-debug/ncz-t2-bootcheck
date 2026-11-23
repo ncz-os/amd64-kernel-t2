@@ -1,0 +1,602 @@
+#!/bin/bash
+# ncz-t2-bootcheck — repeatable post-boot health check for the T2 Mac
+# DEBUG-boot test runs. It automates the checks that used to be run by hand
+# after every boot and exits non-zero on a regression (a FAIL, not a WARN).
+#
+# usage:
+#   ncz-t2-bootcheck [--baseline-boot N] [--json] [--expect-kernel KVER]
+#                    [--require-log]
+#
+#   --baseline-boot N   boot to compare the error count against (default -1,
+#                       i.e. the previous boot). N is passed to journalctl -b.
+#   --json              print one JSON object with every check instead of the
+#                       PASS/FAIL/WARN/SKIP lines.
+#   --expect-kernel K   FAIL if the running kernel is not K.
+#   --require-log       FAIL (instead of SKIP) when this boot's kernel log is
+#                       unreadable, for automation that must not run blind.
+#
+# Every source can be redirected for tests:
+#   NCZ_BOOTCHECK_ROOT        prefix for /proc and /sys (default empty = /)
+#   NCZ_BOOTCHECK_JOURNAL     file holding this boot's kernel log (checks 3, 5)
+#   NCZ_BOOTCHECK_DMESG       file holding this boot's dmesg (wins over JOURNAL)
+#   NCZ_BOOTCHECK_CMD_DIR     dir of stub commands (systemctl, dkms, lsmod,
+#                             journalctl, dmesg); a missing stub falls back to
+#                             the real command
+#   NCZ_BOOTCHECK_KERNEL      override the running kernel version
+#
+# It never needs root. Sources that do (a restricted dmesg, another boot's
+# journal, dkms) degrade to a clear SKIP. Log-derived checks are SKIPped
+# entirely when this boot's kernel log cannot be read.
+set -uo pipefail
+
+PROG=${0##*/}
+JSON=0
+BASELINE=-1
+EXPECT_KERNEL=""
+REQUIRE_LOG=0
+
+usage() {
+    sed -n '3,29p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --baseline-boot)
+            [ $# -ge 2 ] || { echo "$PROG: --baseline-boot needs a value" >&2; exit 2; }
+            BASELINE=$2; shift 2 ;;
+        --json)
+            JSON=1; shift ;;
+        --expect-kernel)
+            [ $# -ge 2 ] || { echo "$PROG: --expect-kernel needs a value" >&2; exit 2; }
+            EXPECT_KERNEL=$2; shift 2 ;;
+        --require-log)
+            REQUIRE_LOG=1; shift ;;
+        -h|--help)
+            usage; exit 0 ;;
+        *)
+            echo "$PROG: unknown argument '$1'" >&2; usage >&2; exit 2 ;;
+    esac
+done
+
+case "$BASELINE" in
+    ''|*[!0-9-]*) echo "$PROG: --baseline-boot must be an integer (got '$BASELINE')" >&2; exit 2 ;;
+esac
+
+ROOT=${NCZ_BOOTCHECK_ROOT:-}
+ROOT=${ROOT%/}
+JOURNAL=${NCZ_BOOTCHECK_JOURNAL:-}
+DMESG=${NCZ_BOOTCHECK_DMESG:-}
+CMD_DIR=${NCZ_BOOTCHECK_CMD_DIR:-}
+KERNEL_OVERRIDE=${NCZ_BOOTCHECK_KERNEL:-}
+
+# path <proc-relative> -> /proc/... or $ROOT/proc/...
+path() { printf '%s/%s' "$ROOT" "$1"; }
+
+have_cmd() {
+    if [ -n "$CMD_DIR" ] && [ -x "$CMD_DIR/$1" ]; then return 0; fi
+    command -v "$1" >/dev/null 2>&1
+}
+
+# run <cmd> [args...] — prefer a CMD_DIR stub, else the real command.
+run() {
+    local c=$1; shift
+    if [ -n "$CMD_DIR" ] && [ -x "$CMD_DIR/$c" ]; then
+        "$CMD_DIR/$c" "$@"
+    else
+        "$c" "$@"
+    fi
+}
+
+# ---------- result collection -------------------------------------------------
+
+r_status=(); r_name=(); r_detail=()
+passn=0; failn=0; warnn=0; skipn=0
+
+record() { # status name detail
+    local st=$1 name=$2 detail=$3
+    r_status+=("$st"); r_name+=("$name"); r_detail+=("$detail")
+    case "$st" in
+        PASS) passn=$((passn + 1)) ;;
+        FAIL) failn=$((failn + 1)) ;;
+        WARN) warnn=$((warnn + 1)) ;;
+        SKIP) skipn=$((skipn + 1)) ;;
+    esac
+    if [ "$JSON" = 0 ]; then
+        printf '%-4s %s: %s\n' "$st" "$name" "$detail"
+    fi
+}
+
+json_escape() {
+    local s
+    s=$(printf '%s' "$1" | tr -d '\000-\010\013\014\016-\037' | tr '\t\n\r' '   ')
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    printf '%s' "$s"
+}
+
+emit_json() {
+    local i first=1 st
+    if [ "$failn" -eq 0 ]; then st=PASS; else st=FAIL; fi
+    printf '{"checks":['
+    i=0
+    while [ "$i" -lt "${#r_status[@]}" ]; do
+        [ "$first" = 1 ] || printf ','
+        first=0
+        printf '{"name":"%s","status":"%s","detail":"%s"}' \
+            "$(json_escape "${r_name[$i]}")" \
+            "$(json_escape "${r_status[$i]}")" \
+            "$(json_escape "${r_detail[$i]}")"
+        i=$((i + 1))
+    done
+    printf '],"summary":{"pass":%d,"warn":%d,"fail":%d,"skip":%d},"result":"%s"}\n' \
+        "$passn" "$warnn" "$failn" "$skipn" "$st"
+}
+
+# ---------- shared sources ----------------------------------------------------
+
+if [ -n "$KERNEL_OVERRIDE" ]; then
+    kver=$KERNEL_OVERRIDE
+elif [ -r "$(path proc/sys/kernel/osrelease)" ]; then
+    kver=$(cat "$(path proc/sys/kernel/osrelease)")
+elif have_cmd uname; then
+    kver=$(run uname -r)
+else
+    kver=""
+fi
+
+modules_list() {
+    if [ -n "$CMD_DIR" ] && [ -x "$CMD_DIR/lsmod" ]; then
+        "$CMD_DIR/lsmod" 2>/dev/null | awk 'NR>1 {print $1}'
+    elif [ -r "$(path proc/modules)" ]; then
+        awk '{print $1}' "$(path proc/modules)"
+    elif have_cmd lsmod; then
+        run lsmod 2>/dev/null | awk 'NR>1 {print $1}'
+    fi
+}
+MODULES=$(modules_list)
+
+has_mod() { printf '%s\n' "$MODULES" | grep -qx "$1"; }
+
+# This boot's kernel log as a temp file, and ONE up-front decision about whether
+# it is readable at all. A log we could not read must never yield a PASS or a
+# FAIL, and must never be parsed as if it were empty: the log-derived checks
+# below all consult LOG_READABLE before touching KLOG.
+LOG_READABLE=0
+KLOG=$(mktemp "${TMPDIR:-/tmp}/ncz-bootcheck.XXXXXX")
+trap 'rm -f "$KLOG"' EXIT
+
+# journalctl prints access-restriction notices ("You are currently not seeing
+# messages from other users and the system") to stderr even when it cannot show
+# any kernel messages, and prints a "-- No entries --" marker on stdout. Those lines are not
+# log content and must be ignored.
+log_clean() { # <file> -> real log lines on stdout
+    grep -vE "not seeing messages from other users|Pass -q to turn off this notice|Users in groups .*systemd-journal|^Hint:|^-- (No entries|Journal begins|Logs begin|Boot ) ?" "$1" 2>/dev/null
+}
+log_has_content() { # <file> -> 0 when real log lines remain after cleaning
+    log_clean "$1" | grep -q .
+}
+
+# 1. explicit fixtures count as readable when the file exists and is non-empty
+if [ -n "$DMESG" ] && [ -r "$DMESG" ] && [ -s "$DMESG" ]; then
+    cat "$DMESG" >"$KLOG"; LOG_READABLE=1
+elif [ -n "$JOURNAL" ] && [ -r "$JOURNAL" ] && [ -s "$JOURNAL" ]; then
+    cat "$JOURNAL" >"$KLOG"; LOG_READABLE=1
+fi
+
+# 2. real sources: dmesg first (it is exactly this boot), then journalctl -b 0.
+#    journalctl's stdout+stderr are both captured so the restriction hint can
+#    be recognised; only real content makes the log readable.
+if [ "$LOG_READABLE" = 0 ] && have_cmd dmesg; then
+    if run dmesg >"$KLOG" 2>/dev/null && [ -s "$KLOG" ]; then
+        LOG_READABLE=1
+    fi
+fi
+if [ "$LOG_READABLE" = 0 ] && have_cmd journalctl; then
+    if run journalctl -k -b 0 --no-pager >"$KLOG" 2>&1 && log_has_content "$KLOG"; then
+        log_clean "$KLOG" >"$KLOG.log" && mv "$KLOG.log" "$KLOG"
+        LOG_READABLE=1
+    fi
+fi
+
+# 3. unreadable: blank KLOG so nothing can parse a hint as if it were the log
+if [ "$LOG_READABLE" = 0 ]; then
+    : >"$KLOG"
+fi
+
+# One-line banner so a run that had to skip the log checks is not mistaken for a
+# clean bill of health. JSON output stays parseable, so it goes to stderr there.
+if [ "$LOG_READABLE" = 0 ]; then
+    if [ "$REQUIRE_LOG" = 1 ]; then
+        log_msg="$PROG: kernel log unreadable (run as root or join the adm/systemd-journal group); --require-log makes this a FAIL"
+    else
+        log_msg="$PROG: kernel log unreadable (run as root or join the adm/systemd-journal group); log-derived checks will be SKIPped"
+    fi
+    if [ "$JSON" = 1 ]; then
+        printf '%s\n' "$log_msg" >&2
+    else
+        printf '%s\n' "$log_msg"
+    fi
+fi
+
+# Status/detail for a log-derived check when the log could not be read. A SKIP by
+# default; --require-log promotes it to a FAIL for blind-unsafe automation.
+log_unreadable_record() { # <check-name>
+    if [ "$REQUIRE_LOG" = 1 ]; then
+        record FAIL "$1" "kernel log unreadable (run as root or join the adm/systemd-journal group) [--require-log]"
+    else
+        record SKIP "$1" "kernel log unreadable (run as root or join the adm/systemd-journal group)"
+    fi
+}
+
+# ---------- checks ------------------------------------------------------------
+
+check_kernel() {
+    if [ -z "$kver" ]; then
+        record SKIP kernel "could not determine the running kernel"
+    elif [ -n "$EXPECT_KERNEL" ] && [ "$kver" != "$EXPECT_KERNEL" ]; then
+        record FAIL kernel "running kernel $kver != expected $EXPECT_KERNEL"
+    else
+        record PASS kernel "running kernel $kver"
+    fi
+}
+
+check_systemd() {
+    if ! have_cmd systemctl; then
+        record SKIP systemd "systemctl not available"
+        return
+    fi
+    local out rc n
+    out=$(run systemctl --failed --no-legend --no-pager --plain 2>/dev/null); rc=$?
+    if [ "$rc" -ne 0 ] && [ -z "$out" ]; then
+        record SKIP systemd "systemctl --failed failed (rc=$rc); not a running systemd or needs privileges"
+        return
+    fi
+    if [ -n "$out" ]; then
+        n=$(printf '%s\n' "$out" | grep -c .)
+        record FAIL systemd "$n failed unit(s): $(printf '%s' "$out" | tr '\n' ';' | sed 's/;*$//')"
+    else
+        record PASS systemd "no failed units"
+    fi
+}
+
+check_smc() {
+    # modules
+    if [ -z "$MODULES" ]; then
+        record SKIP smc-module "cannot list loaded modules"
+        record SKIP smc-applesmc "cannot list loaded modules"
+    else
+        if has_mod t2smc; then
+            record PASS smc-module "t2smc loaded"
+        else
+            record FAIL smc-module "t2smc NOT loaded"
+        fi
+        if has_mod t2smc && has_mod applesmc; then
+            record FAIL smc-applesmc "t2smc and applesmc both loaded; both bind APP0001:00"
+        elif has_mod applesmc; then
+            record FAIL smc-applesmc "applesmc loaded (retired) and t2smc not loaded"
+        else
+            record PASS smc-applesmc "applesmc not loaded"
+        fi
+    fi
+
+    # driver "ready (fans=" line
+    if [ "$LOG_READABLE" != 1 ]; then
+        log_unreadable_record smc-ready
+    elif grep -qE 't2smc.*ready \(fans=' "$KLOG"; then
+        record PASS smc-ready "$(grep -m1 -E 't2smc.*ready \(fans=' "$KLOG" | sed 's/^[^]]*] //')"
+    else
+        record FAIL smc-ready "no t2smc 'ready (fans=' line in this boot's log"
+    fi
+
+    # hwmon named t2smc
+    local hw="" h fanok=0 tempok=0
+    for h in "$(path sys/class/hwmon)"/hwmon*; do
+        [ -r "$h/name" ] || continue
+        if [ "$(cat "$h/name" 2>/dev/null)" = t2smc ]; then hw=$h; break; fi
+    done
+    if [ -z "$hw" ]; then
+        record FAIL smc-hwmon "no hwmon named t2smc"
+    else
+        for f in "$hw"/fan*_input; do
+            [ -r "$f" ] || continue
+            if [ "$(cat "$f" 2>/dev/null)" -gt 0 ] 2>/dev/null; then fanok=1; fi
+        done
+        for f in "$hw"/temp*_input; do
+            [ -r "$f" ] || continue
+            tempok=1
+        done
+        if [ "$fanok" = 1 ] && [ "$tempok" = 1 ]; then
+            record PASS smc-hwmon "t2smc hwmon has a live fan and a temp input"
+        else
+            record FAIL smc-hwmon "t2smc hwmon missing fan>0 (=$fanok) or temp*_input (=$tempok)"
+        fi
+    fi
+
+    # SMC length-mismatch read errors
+    if [ "$LOG_READABLE" != 1 ]; then
+        log_unreadable_record smc-errors
+    else
+        local mc
+        mc=$(grep -cE 'len mismatch|length mismatch' "$KLOG" || true)
+        if [ "$mc" -gt 0 ]; then
+            record WARN smc-errors "$mc SMC len/length mismatch error line(s)"
+        else
+            record PASS smc-errors "no SMC len/length mismatch errors"
+        fi
+    fi
+}
+
+check_dkms() {
+    if ! have_cmd dkms; then
+        record SKIP dkms-install "dkms not available"
+        record SKIP dkms-loaded "dkms not available"
+        return
+    fi
+    local out rc m
+    out=$(run dkms status -k "$kver" 2>/dev/null); rc=$?
+    if [ "$rc" -ne 0 ] && [ -z "$out" ]; then
+        record SKIP dkms-install "dkms status -k $kver failed (rc=$rc); needs privileges or dkms data"
+        record SKIP dkms-loaded "dkms status -k $kver failed (rc=$rc)"
+        return
+    fi
+    local missing=()
+    for m in t2smc t2gmux t2smp t2thunderbolt; do
+        if ! printf '%s\n' "$out" | awk -v m="$m" -v k="$kver" -F',' '
+                $1 ~ ("^" m "/") {
+                    kk=$2; gsub(/^[ \t]+|[ \t]+$/, "", kk)
+                    if (kk == k && $0 ~ /installed/) found=1
+                }
+                END { exit !found }'; then
+            missing+=("$m")
+        fi
+    done
+    if [ "${#missing[@]}" -eq 0 ]; then
+        record PASS dkms-install "t2smc t2gmux t2smp t2thunderbolt installed for $kver"
+    else
+        record FAIL dkms-install "not installed for $kver: ${missing[*]}"
+    fi
+
+    if [ -z "$MODULES" ]; then
+        record SKIP dkms-loaded "cannot list loaded modules"
+    else
+        local unloaded=()
+        for m in t2smc t2gmux t2smp t2thunderbolt; do
+            has_mod "$m" || unloaded+=("$m")
+        done
+        if [ "${#unloaded[@]}" -eq 0 ]; then
+            record PASS dkms-loaded "all four DKMS modules loaded"
+        else
+            record WARN dkms-loaded "installed but not loaded: ${unloaded[*]}"
+        fi
+    fi
+}
+
+check_oops() {
+    if [ "$LOG_READABLE" != 1 ]; then
+        log_unreadable_record oops
+        return
+    fi
+    local hits total ubsan other first
+    hits=$(grep -E 'BUG:|Oops:|kernel BUG|general protection|Kernel panic|UBSAN:|WARNING: CPU' "$KLOG" || true)
+    hits=$(printf '%s\n' "$hits" | grep -v -e initcall -e 'printk: debug' || true)
+    total=$(printf '%s\n' "$hits" | grep -c . || true)
+    ubsan=$(printf '%s\n' "$hits" | grep -c 'UBSAN:' || true)
+    other=$((total - ubsan))
+    if [ "$other" -gt 0 ]; then
+        first=$(printf '%s\n' "$hits" | grep -v 'UBSAN:' | head -n1)
+        record FAIL oops "$other oops/BUG/warning line(s); first: $first"
+    elif [ "$ubsan" -gt 0 ]; then
+        record WARN oops "$ubsan UBSAN line(s) (counted separately)"
+    else
+        record PASS oops "no oops, BUG, panic, UBSAN or WARNING: CPU in this boot's log"
+    fi
+}
+
+normalise_ts() {
+    sed -E \
+        -e 's/^\[[[:space:]]*[0-9]+\.[0-9]+\] //' \
+        -e 's/^[A-Z][a-z]{2} +[0-9]+ [0-9:]+ [^ ]+ //' \
+        -e 's/^[[:space:]]+//' -e 's/[[:space:]]+$//'
+}
+
+err_log() { # boot
+    if [ -n "$CMD_DIR" ] && [ -x "$CMD_DIR/journalctl" ]; then
+        "$CMD_DIR/journalctl" -k -p err -b "$1" --no-pager -o cat 2>/dev/null
+    elif have_cmd journalctl; then
+        run journalctl -k -p err -b "$1" --no-pager -o cat 2>/dev/null
+    fi
+}
+
+check_errors() {
+    if [ "$LOG_READABLE" != 1 ]; then
+        log_unreadable_record errors
+        return
+    fi
+    if ! have_cmd journalctl; then
+        record SKIP errors "journalctl not available"
+        return
+    fi
+    local this_log base_log this_n base_n new
+    this_log=$(err_log 0)
+    base_log=$(err_log "$BASELINE")
+    if [ -z "$this_log" ] && [ -z "$base_log" ]; then
+        record SKIP errors "journalctl -k -p err returned nothing (needs privileges or journal)"
+        return
+    fi
+    this_n=$(printf '%s\n' "$this_log" | grep -c . || true)
+    base_n=$(printf '%s\n' "$base_log" | grep -c . || true)
+    new=$(LC_ALL=C comm -23 \
+        <(printf '%s\n' "$this_log" | normalise_ts | LC_ALL=C sort -u) \
+        <(printf '%s\n' "$base_log" | normalise_ts | LC_ALL=C sort -u) 2>/dev/null || true)
+    if [ "$this_n" -gt "$((base_n + 10))" ]; then
+        record WARN errors "this boot $this_n err lines vs baseline($BASELINE) $base_n (regression); new: $(printf '%s' "$new" | head -n5 | tr '\n' '|')"
+    else
+        record PASS errors "this boot $this_n err lines, baseline($BASELINE) $base_n"
+    fi
+}
+
+check_input() {
+    local f
+    f=$(path proc/bus/input/devices)
+    if [ ! -r "$f" ]; then
+        record SKIP input "no readable $f"
+        return
+    fi
+    if grep -q 'Apple Internal Keyboard' "$f"; then
+        record PASS input "Apple Internal Keyboard / Trackpad present"
+    else
+        record FAIL input "no 'Apple Internal Keyboard' in $f"
+    fi
+}
+
+check_gpu() {
+    local d name found=0 bad=()
+    for d in "$(path sys/class/drm)"/card[0-9]; do
+        [ -e "$d" ] || [ -L "$d" ] || continue
+        found=1
+        name=""
+        if [ -L "$d/device/driver" ]; then
+            name=$(basename "$(readlink "$d/device/driver" 2>/dev/null)" 2>/dev/null)
+        elif [ -r "$d/device/driver" ]; then
+            name=$(basename "$(cat "$d/device/driver" 2>/dev/null)" 2>/dev/null)
+        fi
+        case "$name" in
+            amdgpu|i915) ;;
+            *) bad+=("$(basename "$d"):${name:-none}") ;;
+        esac
+    done
+    if [ "$found" -eq 0 ]; then
+        record SKIP gpu "no /sys/class/drm/card[0-9]"
+    elif [ "${#bad[@]}" -eq 0 ]; then
+        record PASS gpu "amdgpu/i915 bound on every DRM card"
+    else
+        record FAIL gpu "no amdgpu/i915 driver on: ${bad[*]}"
+    fi
+}
+
+check_wifi() {
+    local netdir if st any=0 up=0 present=()
+    netdir=$(path sys/class/net)
+    if [ ! -d "$netdir" ]; then
+        record SKIP wifi "no $netdir"
+        return
+    fi
+    for if in "$netdir"/*; do
+        [ -d "$if" ] || continue
+        if [ ! -d "$if/wireless" ] && [ ! -d "$if/phy80211" ]; then continue; fi
+        any=1
+        st=$(cat "$if/operstate" 2>/dev/null || true)
+        present+=("$(basename "$if")")
+        [ "$st" = up ] && up=1
+    done
+    if [ "$any" -eq 0 ]; then
+        record FAIL wifi "no wireless interface present"
+    elif [ "$up" -eq 1 ]; then
+        record PASS wifi "wireless UP: ${present[*]}"
+    else
+        record WARN wifi "wireless present but not UP: ${present[*]}"
+    fi
+}
+
+check_bluetooth() {
+    local b bf bc=""
+    b=$(path sys/class/bluetooth)
+    if [ ! -d "$b" ]; then
+        record SKIP bluetooth "no $b"
+        return
+    fi
+    for bf in "$b"/hci*; do
+        [ -e "$bf" ] || continue
+        bc="$bc $(basename "$bf")"
+    done
+    if [ -n "$bc" ]; then
+        record PASS bluetooth "controller present:$bc"
+    else
+        record FAIL bluetooth "no hci* controller in $b"
+    fi
+}
+
+check_battery() {
+    local ps d found=""
+    ps=$(path sys/class/power_supply)
+    if [ ! -d "$ps" ]; then
+        record SKIP battery "no $ps"
+        return
+    fi
+    for d in "$ps"/*; do
+        [ -r "$d/type" ] || continue
+        if [ "$(cat "$d/type" 2>/dev/null)" = Battery ]; then
+            found="$found $(basename "$d")"
+        fi
+    done
+    if [ -n "$found" ]; then
+        record PASS battery "battery present:$found"
+    else
+        record FAIL battery "no power_supply of type Battery in $ps"
+    fi
+}
+
+check_taint() {
+    local f t decoded="" allowed=1 i chrs
+    f=$(path proc/sys/kernel/tainted)
+    if [ ! -r "$f" ]; then
+        record SKIP taint "no readable $f"
+        return
+    fi
+    t=$(cat "$f" 2>/dev/null)
+    case "$t" in
+        ''|*[!0-9]*) record SKIP taint "unreadable taint value '$t'"; return ;;
+    esac
+    if [ "$t" = 0 ]; then
+        record PASS taint "tainted=0 (not tainted)"
+        return
+    fi
+    chrs=(G F S R M B U D A W C I O E L K X T N)
+    i=0
+    while [ "$i" -lt "${#chrs[@]}" ]; do
+        if [ "$(( (t >> i) & 1 ))" = 1 ]; then
+            decoded="$decoded${chrs[$i]}"
+            case "$i" in
+                10|12|13) ;;
+                *) allowed=0 ;;
+            esac
+        fi
+        i=$((i + 1))
+    done
+    if [ "$(( t >> ${#chrs[@]} ))" -ne 0 ]; then
+        allowed=0; decoded="${decoded}?"
+    fi
+    if [ "$allowed" = 1 ]; then
+        record PASS taint "tainted=$t decoded=$decoded (only allowed bits 10/12/13)"
+    else
+        record WARN taint "tainted=$t decoded=$decoded (bits other than O=12 E=13 I=10)"
+    fi
+}
+
+# ---------- run ---------------------------------------------------------------
+
+check_kernel
+check_systemd
+check_smc
+check_dkms
+check_oops
+check_errors
+check_input
+check_gpu
+check_wifi
+check_bluetooth
+check_battery
+check_taint
+
+if [ "$JSON" = 1 ]; then
+    emit_json
+else
+    echo "summary: pass=$passn warn=$warnn fail=$failn skip=$skipn"
+    if [ "$failn" -eq 0 ]; then
+        echo "RESULT: PASS"
+    else
+        echo "RESULT: FAIL"
+    fi
+fi
+
+[ "$failn" -eq 0 ]

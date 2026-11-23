@@ -1,0 +1,20 @@
+amdgpu 0000:01:00.0: failed to load firmware
+amdgpu 0000:01:00.0: GPU reset begin
+amdgpu 0000:01:00.0: ring timeout
+iwlwifi 0000:02:00.0: firmware error -110
+iwlwifi 0000:02:00.0: Microcode SW error detected
+t2smc 0000:00:1f.0: timeout waiting for SMC
+t2smc 0000:00:1f.0: read error 1
+t2smc 0000:00:1f.0: read error 2
+t2thunderbolt 0000:03:00.0: link training failed
+t2thunderbolt 0000:03:00.0: retry 1
+t2thunderbolt 0000:03:00.0: retry 2
+nvme nvme0: I/O 12 QID 1 timeout
+nvme nvme0: I/O 13 QID 1 timeout
+nvme nvme0: controller reset
+xhci_hcd 0000:00:14.0: HC died
+usb usb1-port2: unable to enumerate
+bluetooth hci0: command 0x0c03 tx timeout
+bluetooth hci0: command 0x0c03 tx timeout again
+applesmc: probe failed
+t2gmux 0000:00:02.0: gmux handshake timed out

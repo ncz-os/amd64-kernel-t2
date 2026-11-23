@@ -1,0 +1,15 @@
+#!/bin/bash
+# Fixture stub for journalctl: honours -b <boot> and prints
+# $NCZ_TEST_DATA/journalctl-<boot>; everything else is ignored.
+boot=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -b) boot=${2:-0}; shift 2 ;;
+        -b*) boot=${1#-b}; shift ;;
+        *) shift ;;
+    esac
+done
+if [ -n "${NCZ_TEST_DATA:-}" ] && [ -r "$NCZ_TEST_DATA/journalctl-$boot" ]; then
+    cat "$NCZ_TEST_DATA/journalctl-$boot"
+fi
+exit 0

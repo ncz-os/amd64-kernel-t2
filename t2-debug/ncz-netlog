@@ -1,0 +1,35 @@
+#!/bin/bash
+# ncz-netlog — stream this boot's journal plus a 1 s thermal/fan line to a
+# TCP receiver, reconnecting as soon as the network is up. Started only on
+# DEBUG boot entries (systemd.wants=ncz-netlog.service on the kernel cmdline),
+# so a boot that dies after userspace networking came up leaves its last
+# seconds on the receiver even when nothing reaches the local disk.
+# Config: /etc/ncz-t2-debug/netlog.conf (NETLOG_HOST, NETLOG_PORT).
+set -u
+NETLOG_HOST=192.0.2.68
+NETLOG_PORT=6666
+[ -r /etc/ncz-t2-debug/netlog.conf ] && . /etc/ncz-t2-debug/netlog.conf
+telemetry() {
+    while :; do
+        line="TEL up=$(cut -d' ' -f1 /proc/uptime)"
+        for f in /sys/class/hwmon/hwmon*/fan*_input; do [ -r "$f" ] && line="$line ${f#/sys/class/hwmon/}=$(cat "$f" 2>/dev/null)"; done
+        for f in /sys/class/thermal/thermal_zone*/temp; do [ -r "$f" ] && line="$line ${f#/sys/class/thermal/}=$(cat "$f" 2>/dev/null)"; done
+        echo "$line"
+        # T2 BCE interrupt counters (mailbox = vector 0, DMA completions =
+        # vector 4): a counter that stops rising while the machine is still
+        # up points at lost completions rather than a dead T2.
+        awk '/bce_|t2bce/ {n=0; for (i=2;i<=NF;i++) if ($i ~ /^[0-9]+$/) n+=$i; else break; printf "IRQ %s %s total=%d\n", $1, $NF, n}' /proc/interrupts
+        sleep 1
+    done
+}
+while :; do
+    if exec 3<>"/dev/tcp/$NETLOG_HOST/$NETLOG_PORT" 2>/dev/null; then
+        echo "NETLOG host=$(hostname) kernel=$(uname -r) boot=$(cat /proc/sys/kernel/random/boot_id) cmdline=$(cat /proc/cmdline)" >&3
+        telemetry >&3 &
+        tpid=$!
+        journalctl -b -f -o short-monotonic --no-pager >&3 2>/dev/null
+        kill "$tpid" 2>/dev/null
+        exec 3>&-
+    fi
+    sleep 1
+done

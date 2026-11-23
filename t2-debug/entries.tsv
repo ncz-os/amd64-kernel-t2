@@ -1,0 +1,33 @@
+# ncz-t2-debug-stage spec: title<TAB>kernel release<TAB>profile (serial|tty|noefivars|same)<TAB>optional extra cmdline tokens
+# serial = console=ttyS0,115200 console=tty0 (same consoles as the earlier failing tests)
+# tty    = console=tty0 only (removes the 7.3 nbcon 8250 console on the real LPSS UART)
+# noefivars = serial + modprobe.blacklist=efivarfs,efi_pstore (skips the initramfs EFI variable reads)
+# same   = only for a stable-class release (no -rcN) on a title starting with "TEST ";
+#          reuses the Stable (Default) entry's options verbatim instead of a console profile
+DEBUG 1  -  rc5-2 T2 port (7.2.8-3 stack)	7.3.0-rc5-2-t2-trixie	serial
+DEBUG 2  -  rc5-2 T2 port, no serial console	7.3.0-rc5-2-t2-trixie	tty
+DEBUG 3  -  rc5-3 port + efi pull reverted	7.3.0-rc5-3-t2-trixie-efirevert	serial
+DEBUG 4  -  merge window BEFORE efi pull	7.2.0-rc0-efipre-t2-trixie	serial
+DEBUG 5  -  merge window AFTER efi pull	7.2.0-rc0-efipost-t2-trixie	serial
+DEBUG 6  -  rc5-1 old stack (control)	7.3.0-rc5-1-t2-trixie	serial
+DEBUG 7  -  rc5-2 T2 port, efivarfs blocked	7.3.0-rc5-2-t2-trixie	noefivars
+DEBUG 8  -  rc5-2 no DRM (nomodeset), battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	nomodeset modprobe.blacklist=amdgpu,i915,t2gmux,apple_gmux,sbs,sbshc systemd.mask=cix-detect-display.service systemd.wants=ncz-netlog.service
+DEBUG 9  -  rc5-2 gmux drivers blocked, battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=t2gmux,apple_gmux,sbs,sbshc systemd.mask=cix-detect-display.service systemd.wants=ncz-netlog.service
+DEBUG 10  -  rc5-2 amdgpu blocked, battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=amdgpu,sbs,sbshc systemd.mask=cix-detect-display.service systemd.wants=ncz-netlog.service
+DEBUG 11  -  rc5-2 T2 BCE stack blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=t2bce_core,t2bce_dma,t2bce_vhci,t2bce_audio,t2bce_ave systemd.wants=ncz-netlog.service
+DEBUG 12  -  rc5-2 as DEBUG 1 + t2bce debug + netlog	7.3.0-rc5-2-t2-trixie	serial	t2bce_core.dyndbg=+p systemd.wants=ncz-netlog.service
+DEBUG 13  -  rc5-2 PCIe ASPM and port PM off	7.3.0-rc5-2-t2-trixie	tty	pcie_aspm=off pcie_port_pm=off t2bce_core.dyndbg=+p systemd.wants=ncz-netlog.service
+DEBUG 14  -  rc5-2 ACPI smart battery (sbs/sbshc) blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc t2bce_core.dyndbg=+p systemd.wants=ncz-netlog.service
+DEBUG 15  -  rc5-2 battery drv loaded after t2bce binds	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc systemd.wants=ncz-t2-sbs-late.service systemd.wants=ncz-netlog.service
+DEBUG 16  -  rc5-2 i915 blocked (amdgpu only), battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=i915,sbs,sbshc systemd.mask=cix-detect-display.service systemd.wants=ncz-netlog.service
+DEBUG 17  -  rc5-2 T2 USB host (t2bce_vhci) blocked, USB kbd needed	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc,t2bce_vhci t2bce_core.dyndbg=+p systemd.wants=ncz-netlog.service
+DEBUG 18  -  rc5-2 HID sensors + touchbar + magicmouse blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc,hid_sensor_hub,hid_sensor_als,hid_sensor_trigger,hid_sensor_iio_common,hid_sensor_rotation,hid_sensor_accel_3d,hid_sensor_gyro_3d,hid_sensor_magn_3d,hid_sensor_incl_3d,hid_sensor_custom,hid_appletb_kbd,hid_appletb_bl,hid_magicmouse systemd.wants=ncz-netlog.service
+DEBUG 19  -  rc5-2 T2 audio (t2bce_audio) blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc,t2bce_audio systemd.wants=ncz-netlog.service
+DEBUG 20  -  rc5-2 USB autosuspend off + t2bce debug	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc usbcore.autosuspend=-1 t2bce_core.dyndbg=+p t2bce_vhci.dyndbg=+p systemd.wants=ncz-netlog.service
+DEBUG 21  -  rc5-2 pcie_ports=compat (no native AER/DPC/PME/hp)	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc pcie_ports=compat systemd.wants=ncz-netlog.service
+DEBUG 22  -  rc5-2 PCIe ASPM off + port PM off, battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc pcie_aspm=off pcie_port_pm=off systemd.wants=ncz-netlog.service
+DEBUG 23  -  rc5-2 pci=noaer, battery drv blocked	7.3.0-rc5-2-t2-trixie	tty	modprobe.blacklist=sbs,sbshc pci=noaer systemd.wants=ncz-netlog.service
+DEBUG 24  -  merge window BEFORE efi pull (91959a31), battery drv blocked	7.2.0-rc0-efipre-t2-trixie	tty	modprobe.blacklist=sbs,sbshc systemd.wants=ncz-netlog.service
+DEBUG 25  -  merge window AFTER efi pull (388b607d), battery drv blocked	7.2.0-rc0-efipost-t2-trixie	tty	modprobe.blacklist=sbs,sbshc systemd.wants=ncz-netlog.service
+DEBUG 26  -  rc5 + 4 HID core commits reverted, battery drv blocked	7.3.0-rc5-10-t2-trixie-revhid	tty	modprobe.blacklist=sbs,sbshc systemd.wants=ncz-netlog.service
+DEBUG 27  -  rc5 + both x86 APIC commits reverted, battery drv blocked	7.3.0-rc5-9-t2-trixie-revapicboth	tty	modprobe.blacklist=sbs,sbshc systemd.wants=ncz-netlog.service

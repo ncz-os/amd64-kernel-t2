@@ -1,0 +1,13 @@
+# Allowed .config deltas for the shipping-config gate (scripts/config-gate.sh).
+#
+# One extended regular expression per line, matched (unanchored) against the
+# CONFIG_ symbol name.  A difference between a new build and the newest
+# reference/shipping/config-* whose symbol matches a line here is permitted;
+# every other difference fails the build.
+#
+# Keep this file empty of rules whenever possible.  A rule here is a promise
+# that the delta has been reviewed and is safe to ship.  See README.md.
+#
+# Examples (commented out on purpose):
+#   ^CONFIG_SENSORS_APPLESMC$
+#   ^CONFIG_EXAMPLE_DRIVER$

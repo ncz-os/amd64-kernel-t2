@@ -1,0 +1,5 @@
+amdgpu 0000:01:00.0: failed to load firmware
+iwlwifi 0000:02:00.0: firmware error -110
+t2smc 0000:00:1f.0: timeout waiting for SMC
+nvme nvme0: I/O 12 QID 1 timeout
+xhci_hcd 0000:00:14.0: HC died

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fixture stub for systemctl: prints $NCZ_TEST_DATA/systemctl-failed (empty = healthy).
+if [ -n "${NCZ_TEST_DATA:-}" ] && [ -r "$NCZ_TEST_DATA/systemctl-failed" ]; then
+    cat "$NCZ_TEST_DATA/systemctl-failed"
+fi
+exit 0

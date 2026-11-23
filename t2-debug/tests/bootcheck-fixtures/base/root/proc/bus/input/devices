@@ -1,0 +1,5 @@
+I: Bus=0011 Vendor=0001 Product=0001 Version=ab41
+N: Name="Apple Inc. Apple Internal Keyboard / Trackpad"
+P: Phys=usb-0000:00:14.0-2/input3
+H: Handlers=sysrq kbd leds event3
+B: PROP=0

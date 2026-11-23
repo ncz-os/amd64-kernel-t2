@@ -1,0 +1,5 @@
+#!/bin/bash
+# Fixture stub for dmesg on a host with kernel.dmesg_restrict=1: the kernel
+# buffer is denied to a non-root user, exactly as the real dmesg reports it.
+echo "dmesg: read kernel buffer failed: Operation not permitted" >&2
+exit 1

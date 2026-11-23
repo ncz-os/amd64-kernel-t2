@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fixture stub for lsmod: header then one module per line from $NCZ_TEST_DATA/modules.
+echo "Module                  Size  Used by"
+if [ -n "${NCZ_TEST_DATA:-}" ] && [ -r "$NCZ_TEST_DATA/modules" ]; then
+    cat "$NCZ_TEST_DATA/modules"
+fi
