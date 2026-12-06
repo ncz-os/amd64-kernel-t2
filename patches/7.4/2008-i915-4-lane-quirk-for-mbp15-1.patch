@@ -13,7 +13,7 @@ Patch written by Kerem Karabay <kekrby@gmail.com>
  3 files changed, 19 insertions(+)
 
 diff --git a/drivers/gpu/drm/i915/display/intel_ddi.c b/drivers/gpu/drm/i915/display/intel_ddi.c
-index d7c7ef22b..182454b4b 100644
+index a0aff08..69ec739 100644
 --- a/drivers/gpu/drm/i915/display/intel_ddi.c
 +++ b/drivers/gpu/drm/i915/display/intel_ddi.c
 @@ -5005,6 +5005,9 @@ static bool intel_ddi_a_force_4_lanes(struct intel_digital_port *dig_port)
@@ -27,7 +27,7 @@ index d7c7ef22b..182454b4b 100644
  	 *                     supported configuration
  	 */
 diff --git a/drivers/gpu/drm/i915/display/intel_quirks.c b/drivers/gpu/drm/i915/display/intel_quirks.c
-index ec3a79c87..c7fb00370 100644
+index 96eb9a4..07150de 100644
 --- a/drivers/gpu/drm/i915/display/intel_quirks.c
 +++ b/drivers/gpu/drm/i915/display/intel_quirks.c
 @@ -66,6 +66,18 @@ static void quirk_increase_ddi_disabled_time(struct intel_display *display)
@@ -49,10 +49,10 @@ index ec3a79c87..c7fb00370 100644
  static void quirk_no_pps_backlight_power_hook(struct intel_display *display)
  {
  	intel_set_quirk(display, QUIRK_NO_PPS_BACKLIGHT_POWER_HOOK);
-@@ -284,6 +296,9 @@ static struct intel_quirk intel_quirks[] = {
+@@ -270,6 +282,9 @@ static struct intel_quirk intel_quirks[] = {
  
- 	/* ASUS ROG Strix SCAR 18 G835LXG */
- 	{ 0x7d67, 0x1043, 0x3b29, quirk_allow_edp_joiner },
+ 	/* Xiaomi Book Pro 14 2026 */
+ 	{ 0xb081, 0x1d72, 0x2424, quirk_disable_psr2 },
 +
 +	/* Apple MacBookPro15,1 */
 +	{ 0x3e9b, 0x106b, 0x0176, quirk_ddi_a_force_4_lanes },
@@ -60,17 +60,17 @@ index ec3a79c87..c7fb00370 100644
  
  static const struct intel_dpcd_quirk intel_dpcd_quirks[] = {
 diff --git a/drivers/gpu/drm/i915/display/intel_quirks.h b/drivers/gpu/drm/i915/display/intel_quirks.h
-index c64d0fc39..808ed261e 100644
+index 4996419..52df2d7 100644
 --- a/drivers/gpu/drm/i915/display/intel_quirks.h
 +++ b/drivers/gpu/drm/i915/display/intel_quirks.h
-@@ -25,6 +25,7 @@ enum intel_quirk_id {
+@@ -24,6 +24,7 @@ enum intel_quirk_id {
+ 	QUIRK_DISABLE_EDP_PANEL_REPLAY,
  	QUIRK_DISABLE_PSR2,
  	QUIRK_ENABLE_DPCD_BACKLIGHT,
- 	QUIRK_ALLOW_EDP_JOINER,
 +	QUIRK_DDI_A_FORCE_4_LANES,
  };
  
  void intel_init_quirks(struct intel_display *display);
 -- 
-2.55.0
+2.48.1
 
