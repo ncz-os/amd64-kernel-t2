@@ -1,4 +1,4 @@
-# amd64 T2 patch series for Linux 7.3.6 (base v7.3.6 = 1a0388846138; the 7.3.5
+# amd64 T2 patch series for Linux 7.3 (base v7.3.8 = 5c9866169944).
 # entries below apply unchanged on v7.3.6 except 7103/7106, which dropped the
 # pcie_ports_native clause that v7.3.6 already folded into host->native_aer).
 # One entry per line, applied in this order with patch -p1 -F0.
