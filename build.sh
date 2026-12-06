@@ -34,14 +34,6 @@ apt-get install -y lsb-release
 #                      KERNEL_VERSION=7.3 KERNEL_REF=v7.3 REQUIRE_PRERELEASE=0 PKGREL=1
 #                      (the version pin is read live via `make kernelversion`;
 #                      nothing is hardcoded here).
-#   7.3.6 promotion (2026-11-23): the stable default line is pinned here.
-#                      `KERNEL_VERSION=7.3.6 KERNEL_REF=v7.3.6` builds the
-#                      official 7.3 shipping series (patches/7.3/series)
-#                      against the tagged stable tree (v7.3.6 =
-#                      1a0388846138, stable/linux.git). The 7.3.5-era preview
-#                      docs (docs/736-preview/) are superseded by the real
-#                      tag; see docs/736-preview/CHANGELOG-TRIAGE.md and the
-#                      promotion build in docs/sinty/SINTY-KERNEL-PATCHES-20261123.md.
 #   SKIP_PATCHES       space-separated patch basenames to leave out. Each must
 #                      exist in patches/; every skip is logged and recorded in
 #                      PROVENANCE. Used for merge-window bisect builds, where
@@ -63,7 +55,7 @@ apt-get install -y lsb-release
 #                      7.4-rc1 build: KERNEL_VERSION=7.4-rc1 KERNEL_REF=v7.4-rc1
 #                      REQUIRE_PRERELEASE=1 and the torvalds tree (or a
 #                      file:// mirror carrying the tag) as KERNEL_REPOSITORY.
-KERNEL_VERSION="${KERNEL_VERSION:-7.3.6}"
+KERNEL_VERSION="${KERNEL_VERSION:-7.3.1}"
 SKIP_PATCHES="${SKIP_PATCHES:-}"
 KERNEL_REF="${KERNEL_REF:-v${KERNEL_VERSION}}"
 PKGREL="${PKGREL:-r295}"
@@ -362,6 +354,17 @@ BUILT_RELEASE=$(cat include/config/kernel.release)
   echo "ERROR: built ${BUILT_RELEASE}, expected ${KERNEL_RELEASE}" >&2
   exit 1
 }
+
+# Make the image package own /usr/lib/modules/<release>/{vmlinuz,config}.
+# linux-base's 00-legacy-boot hook copies that vmlinuz over /boot on configure,
+# so a stale unowned copy from an earlier package revision of the same release
+# would silently put the old kernel back (see scripts/ship-modules-vmlinuz.sh).
+image_debs=(../linux-image-"${KERNEL_RELEASE}"_*.deb)
+[[ -e "${image_debs[0]}" && "${#image_debs[@]}" = 1 ]] || {
+  echo "ERROR: expected exactly one ../linux-image-${KERNEL_RELEASE}_*.deb, found ${#image_debs[@]}" >&2
+  exit 1
+}
+"${REPO_PATH}/scripts/ship-modules-vmlinuz.sh" "${image_debs[0]}" "${KERNEL_RELEASE}"
 
 #### Copy artifacts to shared volume
 echo >&2 "===]> Info: Copying debs and calculating SHA256 ... "

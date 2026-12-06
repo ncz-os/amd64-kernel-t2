@@ -1,4 +1,4 @@
-# amd64 T2 patch series for Linux 7.4 (base v7.4-rc3 = aebb72744764).
+# amd64 T2 patch series for Linux 7.4 (base v7.4-rc5 = fe6ff8d5d675).
 # One entry per line, applied in this order with patch -p1 -F0.
 # Paths are relative to patches/. A bare name is the shared 7.3.1 file
 # (byte-identical to the 7.3.1 file); 7.4/<name> is a port, rebased on the newest rc named above.
@@ -11,16 +11,8 @@
 # 7101-7107: Lukas Wunner, [PATCH v2 0/7] Error reporting for AER-incapable
 # devices, linux-pci 2026-11-18, <cover.1794997749.git.lukas@wunner.de>,
 # base pci.git aer 6d69eeae8966; not upstream yet. Mail text kept byte for byte.
-# 9601/9602: Sinty OS kernel modules (singularityos-lab) added by the operator
-# decision 2026-11-23. 9601 = sinty_compute (memory-range generations,
-# /dev/sinty-compute, /sys/kernel/sinty_compute); 9602 = sinty_scheduler (blk-mq
-# elevator with interactive/normal/background classes, /sys/kernel/sinty_scheduler).
-# Both are in-tree module patches (CONFIG_SINTY_COMPUTE / CONFIG_SINTY_SCHEDULER,
-# tristate, default n; shipping configs set =m). The C sources are byte-identical
-# to upstream main HEAD (f0bd1e91f8c9 / f94210b3d2f0); only the Kconfig/Makefile
-# integration is local. See docs/sinty/SINTY-KERNEL-PATCHES-20261123.md.
 1001-Add-t2bce-driver-stack.patch
-1002-Integrate-t2bce-driver-stack.patch
+7.4/1002-Integrate-t2bce-driver-stack.patch
 1003-t2bce-ave-handle-ERR_PTR-core-device.patch
 7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
 2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
@@ -51,5 +43,3 @@
 7.4/9503-wifi-brcmfmac-handle-missing-D3-ACK-on-BCM4377-T2-Macs.patch
 7.4/9006-wifi-brcmfmac-keep-ARP-and-ND-offload-off-on-the-BCM4364.patch
 9508-platform-x86-asus-wmi-narrow-ENODEV-fan_curve.patch
-7.4/9601-misc-sinty_compute-add-the-Sinty-OS-compute-kernel-module.patch
-7.4/9602-misc-sinty_scheduler-add-the-Sinty-OS-disk-I-O-scheduler.patch
