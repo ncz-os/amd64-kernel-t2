@@ -3,9 +3,11 @@
 # Tests for scripts/config-gate.sh.
 #
 # Pure-logic tests against tiny fixture configs: no network, no kernel tree and
-# no build.  The final case is a regression test that proves the 7.2.9-1
-# mistake (CONFIG_SENSORS_APPLESMC=m) would have been caught by the real
-# shipping reference.
+# no build.  The final cases run against the real shipping reference: the
+# 7.2.9-1 mistake (CONFIG_SENSORS_APPLESMC=m) must still be caught, the
+# reference must be the 7.3 one (no 7.2.x reference left), it must carry the
+# K2 7.3 config choices, and a 7.2-era config with the symbols 7.3 removed or
+# renamed must be reported as drift.
 #
 # Run:  bash tests/config_gate_test.sh
 
@@ -13,7 +15,10 @@ set -u -o pipefail
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GATE="${REPO_ROOT}/scripts/config-gate.sh"
-SHIPPING_REF="${REPO_ROOT}/reference/shipping/config-7.2.9-2-t2-trixie"
+SHIPPING_DIR="${REPO_ROOT}/reference/shipping"
+SHIPPING_REF="${SHIPPING_DIR}/config-7.3.0-rc6-4-t2-edge-aer9010"
+# rc6-3 shipped with CONFIG_CGROUP_DMEM=y; kept as the previous reference.
+PREV_REF="${SHIPPING_DIR}/config-7.3.0-rc6-3-t2-edge-aer9011"
 WORK=$(mktemp -d)
 trap 'rm -rf "${WORK}"' EXIT
 
@@ -119,6 +124,66 @@ printf 'CONFIG_SENSORS_APPLESMC=m\n' >>"${WORK}/buggy.config"
 run_gate "${WORK}/buggy.config" "${SHIPPING_REF}" "${REPO_ROOT}/reference/shipping/allowed-deltas"
 check "buggy applesmc => exit 1" "1" "${LAST_RC}"
 check "buggy applesmc is named" "yes" "$(contains 'CONFIG_SENSORS_APPLESMC: ref=n new=m')"
+
+echo "# the shipping reference is the unified 7.3 kernel (no 7.2.x reference left)"
+newest=$(ls -1 "${SHIPPING_DIR}"/config-* 2>/dev/null | LC_ALL=C sort -V | tail -n 1)
+check "build.sh's newest reference is the 7.3 t2-ncz release config" \
+  "config-7.3.0-rc6-t2-ncz" "${newest##*/}"
+check "no 7.2.x reference config remains" "no" \
+  "$(compgen -G "${SHIPPING_DIR}/config-7.2*" >/dev/null && echo yes || echo no)"
+
+# ref_has <exact .config line>
+ref_has() { grep -qxF -- "$1" "${SHIPPING_REF}" 2>/dev/null && echo yes || echo no; }
+echo "# the 7.3 reference carries the K2 config choices and the T2 invariants"
+for line in 'CONFIG_DPM_WATCHDOG=y' '# CONFIG_DPM_WATCHDOG_ENABLED is not set' \
+            'CONFIG_EFI_VARS_PSTORE=y' 'CONFIG_DRM_PANIC_SCREEN="kmsg"' \
+            'CONFIG_RTW89_8922DE=m' 'CONFIG_NTFS_FS_WOF_COMPRESSION=y' \
+            '# CONFIG_CGROUP_DMEM is not set' 'CONFIG_MODVERSIONS=y' 'CONFIG_GENKSYMS=y' \
+            '# CONFIG_MODULE_SIG_FORCE is not set' 'CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE=y' \
+            '# CONFIG_SENSORS_APPLESMC is not set' 'CONFIG_T2BCE_CORE=m' 'CONFIG_T2BCE_AVE=m' \
+            'CONFIG_FB_EFI=y' '# CONFIG_DRM_EFIDRM is not set' 'CONFIG_PM_SLEEP_SMP=y'; do
+  check "reference has: ${line}" "yes" "$(ref_has "${line}")"
+done
+
+echo "# a 7.2-era config is drift against the 7.3 reference (removed/renamed symbols)"
+grep -vE '^CONFIG_(SYSCTL|VDSO_DATASTORE|CRYPTO_LIB_AES_GCM)=' "${SHIPPING_REF}" >"${WORK}/old72.config"
+printf 'CONFIG_PROC_SYSCTL=y\nCONFIG_HAVE_GENERIC_VDSO=y\nCONFIG_CRYPTO_LIB_AESGCM=y\n' >>"${WORK}/old72.config"
+run_gate "${WORK}/old72.config" "${SHIPPING_REF}" "${SHIPPING_DIR}/allowed-deltas"
+check "7.2-era symbols => exit 1" "1" "${LAST_RC}"
+check "PROC_SYSCTL (folded into SYSCTL in 7.3) is named" "yes" "$(contains 'CONFIG_PROC_SYSCTL: ref=absent new=y')"
+check "SYSCTL missing is named" "yes" "$(contains 'CONFIG_SYSCTL: ref=y new=absent')"
+check "HAVE_GENERIC_VDSO (renamed VDSO_DATASTORE) is named" "yes" "$(contains 'CONFIG_HAVE_GENERIC_VDSO: ref=absent new=y')"
+
+echo "# losing MODVERSIONS (the DKMS ABI backstop) is caught"
+sed 's/^CONFIG_MODVERSIONS=y$/# CONFIG_MODVERSIONS is not set/' "${SHIPPING_REF}" >"${WORK}/nomodv.config"
+run_gate "${WORK}/nomodv.config" "${SHIPPING_REF}" "${SHIPPING_DIR}/allowed-deltas"
+check "MODVERSIONS off => exit 1" "1" "${LAST_RC}"
+check "MODVERSIONS off is named" "yes" "$(contains 'CONFIG_MODVERSIONS: ref=y new=n')"
+
+# CGROUP_DMEM must stay off: with it on, the NVIDIA open module 615.71.09
+# (nvidia-kernel-open-dkms) takes its dmem path and fails at
+# os-interface.c:3031 (dmem_cgroup_register_region() takes a
+# const struct dmem_cgroup_init * since 7.3, e11640b9cea4). rc6-3 shipped
+# with it on and every NVIDIA machine fell back to nouveau. Revisit when the
+# pinned NVIDIA driver carries the fix (open-gpu-kernel-modules PR #1330).
+echo "# CGROUP_DMEM stays off (NVIDIA open 615.x does not build against the 7.3 dmem API)"
+check "build.sh disables CGROUP_DMEM" "yes" \
+  "$(grep -qxF './scripts/config --disable CONFIG_CGROUP_DMEM' "${REPO_ROOT}/build.sh" && echo yes || echo no)"
+check "build.sh never enables CGROUP_DMEM" "no" \
+  "$(grep -qE '^[^#]*--enable +CONFIG_CGROUP_DMEM' "${REPO_ROOT}/build.sh" && echo yes || echo no)"
+check "build.sh's post-olddefconfig check expects CGROUP_DMEM off" "yes" \
+  "$(grep -qF "'# CONFIG_CGROUP_DMEM is not set'" "${REPO_ROOT}/build.sh" && echo yes || echo no)"
+run_gate "${PREV_REF}" "${SHIPPING_REF}" "${SHIPPING_DIR}/allowed-deltas"
+check "the rc6-3 config (CGROUP_DMEM=y) fails the rc6-4 gate" "1" "${LAST_RC}"
+check "CGROUP_DMEM=y is named" "yes" "$(contains 'CONFIG_CGROUP_DMEM: ref=n new=y')"
+check "CGROUP_DMEM is the only rc6-3 -> rc6-4 difference" "1" \
+  "$(diff "${PREV_REF}" "${SHIPPING_REF}" | grep -c '^<')"
+check "no allowed-deltas rule can hide CGROUP_DMEM" "no" \
+  "$(grep -v '^#' "${SHIPPING_DIR}/allowed-deltas" | grep -q 'DMEM' && echo yes || echo no)"
+
+echo "# the reference passes its own gate with the shipped allowed-deltas"
+run_gate "${SHIPPING_REF}" "${SHIPPING_REF}" "${SHIPPING_DIR}/allowed-deltas"
+check "reference vs itself => exit 0" "0" "${LAST_RC}"
 
 printf '\n%s passed, %s failed\n' "${passed}" "${failed}"
 [[ "${failed}" -eq 0 ]]

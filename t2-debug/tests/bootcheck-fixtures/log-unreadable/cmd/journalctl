@@ -2,7 +2,7 @@
 # Fixture stub for a journalctl that is allowed to run but can only print the
 # access-restriction notice: no kernel messages are visible at all. The notices
 # go to stderr, as they do for the real journalctl.
-# Real journalctl also prints this marker on STDOUT (seen on build-host as a non-root user).
+# Real journalctl also prints this marker on STDOUT (seen on CHIMERA as a non-root user).
 echo "-- No entries --"
 echo "Hint: You are currently not seeing messages from other users and the system." >&2
 echo "      Users in groups 'adm', 'systemd-journal' can see all messages." >&2

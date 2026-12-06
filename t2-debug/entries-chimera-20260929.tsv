@@ -1,4 +1,4 @@
-# build-host active set: DEBUG 14 base only, as the cross-machine control (pruned). Full list: entries.tsv
+# CHIMERA active set: DEBUG 14 base only, as the cross-machine control (pruned). Full list: entries.tsv
 # ncz-t2-debug-stage spec: title<TAB>kernel release<TAB>console profile (serial|tty|noefivars)<TAB>optional extra cmdline tokens
 # serial = console=ttyS0,115200 console=tty0 (same consoles as the earlier failing tests)
 # tty    = console=tty0 only (removes the 7.3 nbcon 8250 console on the real LPSS UART)

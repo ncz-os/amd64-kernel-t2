@@ -1,0 +1,117 @@
+From: Lukas Wunner <lukas@wunner.de>
+Subject: [PATCH] PCI/AER: Skip error recovery on false alarms
+
+Alex is seeing a probe failure of the amdgpu driver after the Root Port
+above an AMD Navi10 GPU has been reset. The reset was performed to
+recover from a Firmware First reported Fatal Error.
+
+However all status registers in the Root Port's AER Extended Capability
+are blank, so apparently the platform firmware raised a false alarm.
+
+The issue is only occurring since commit eddba19b8b5f ("PCI/AER: Support
+Advisory Non-Fatal Errors"). It looks like enabling Advisory Non-Fatal
+Errors causes code paths to be exercised in platform firmware which
+were never validated before.
+
+Skip error recovery on false alarms, i.e. if no unmasked errors were
+actually signaled.
+
+Note that this will also skip recovery if both the Status and Mask
+registers are "all ones", as would be the case for inaccessible devices.
+However that seems justified because it would imply either a hot-unplug
+event or a Surprise Down Error further up in the hierarchy. Interfering
+with recovery from that seems uncalled for.
+
+Fixes: eddba19b8b5f ("PCI/AER: Support Advisory Non-Fatal Errors")
+Reported-by: Alex Deucher <alexander.deucher@amd.com>
+Tested-by: Alex Deucher <alexander.deucher@amd.com>
+Acked-by: Alex Deucher <alexander.deucher@amd.com>
+Closes: https://bugzilla.kernel.org/show_bug.cgi?id=222095
+Signed-off-by: Lukas Wunner <lukas@wunner.de>
+
+[NCZ-OS TEST-ONLY carry, 2026-10-08]
+
+This file is NOT part of the shipped series. It lives outside patches/
+so build.sh's default apply loop (find patches/ -name '*.patch') never
+picks it up; only the explicit T2_ANFE_WUNNER_TEST=1 route applies it.
+The default release still carries patches/9010 (the plain revert of
+eddba19b8b5f) and is unchanged.
+
+Provenance: reconstructed from the operator-provided, authoritative PDF
+"Gmail - [PATCH for-linus] PCI_AER_ Skip error recovery on false alarms"
+(sha256 7a125f9357c970fa50158c1d610c8af25aaa396ec4aa1203471654d949d91259),
+whose complete text is mirrored at
+ncz-aer-test-evidence-20261008/thread.txt. Patch Message-Id
+<0552ed277e40a288e0157af799257ee6ec722534.1791460615.git.lukas@wunner.de>.
+
+The operator observed the canonical pci.git for-linus tip
+79c168e2aa957ed0054c93db17caba653b95e377 via git ls-remote, but HTTP
+access from this host was blocked, so the commit could not be bound or
+its content fetched. The body below is therefore reconstructed, not
+claimed to be live-upstream-verified. Equivalence was proven by content
+address instead: the diff header names the exact pre/post blobs
+(d8dcd238fda1 -> 922a726a52a5) and applying it to the pristine v7.3-rc6
+blob d8dcd238fda1 reproduces blob 922a726a52a5064255e2d62b920622a99d8fedd3
+byte for byte, with zero fuzz. No upstream SHA is invented here.
+
+Merge-window note (for the record only): upstream flagged a conflict
+with d4c842c3af5b ("PCI/AER: Fix memory leak in aer_recover_work_func()
+when pci_dev is missing"), queued on pci/aer. The v7.3-rc6 base used for
+this test build does NOT contain d4c842c3af5b (aer_recover_work_func()
+still takes the plain `if (!pdev) { ...; continue; }` path and frees
+entry.regs only after a successful pci_get), so no conflict rewrite is
+needed and this patch applies to that base unmodified.
+
+---
+ drivers/pci/pcie/aer.c | 22 ++++++++++++++------
+ 1 file changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/pci/pcie/aer.c b/drivers/pci/pcie/aer.c
+index d8dcd238fda1..922a726a52a5 100644
+--- a/drivers/pci/pcie/aer.c
++++ b/drivers/pci/pcie/aer.c
+@@ -1360,8 +1360,10 @@ static DEFINE_KFIFO(aer_recover_ring, struct aer_recover_entry,
+ 
+ static void aer_recover_work_func(struct work_struct *work)
+ {
++	struct aer_capability_regs *regs;
+ 	struct aer_recover_entry entry;
+ 	struct pci_dev *pdev;
++	u32 err;
+ 
+ 	while (kfifo_get(&aer_recover_ring, &entry)) {
+ 		pdev = pci_get_domain_bus_and_slot(entry.domain, entry.bus,
+@@ -1375,6 +1377,12 @@ static void aer_recover_work_func(struct work_struct *work)
+ 		}
+ 		pci_print_aer(pdev, entry.severity, entry.regs);
+ 
++		regs = entry.regs;
++		if (entry.severity == AER_CORRECTABLE)
++			err = regs->cor_status & ~regs->cor_mask;
++		else
++			err = regs->uncor_status & ~regs->uncor_mask;
++
+ 		/*
+ 		 * Memory for aer_capability_regs(entry.regs) is being
+ 		 * allocated from the ghes_estatus_pool to protect it from
+@@ -1385,12 +1393,14 @@ static void aer_recover_work_func(struct work_struct *work)
+ 		ghes_estatus_pool_region_free((unsigned long)entry.regs,
+ 					    sizeof(struct aer_capability_regs));
+ 
+-		if (entry.severity == AER_NONFATAL)
+-			pcie_do_recovery(pdev, pci_channel_io_normal,
+-					 aer_root_reset);
+-		else if (entry.severity == AER_FATAL)
+-			pcie_do_recovery(pdev, pci_channel_io_frozen,
+-					 aer_root_reset);
++		if (err) {
++			if (entry.severity == AER_NONFATAL)
++				pcie_do_recovery(pdev, pci_channel_io_normal,
++						 aer_root_reset);
++			else if (entry.severity == AER_FATAL)
++				pcie_do_recovery(pdev, pci_channel_io_frozen,
++						 aer_root_reset);
++		}
+ 		pci_dev_put(pdev);
+ 	}
+ }

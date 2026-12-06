@@ -1,0 +1,70 @@
+#!/bin/bash
+# /etc/kernel/postinst.d/zz2-ncz-refind-promote-guard
+#
+# The old refresh had a "no argument = regenerate everything" mode, and later
+# unrelated apt runs invoke installed hooks with whatever dpkg has in flight.
+# This guard makes that impossible by construction: it accepts any invocation,
+# inspects it, and exits 0 having written nothing. It is the second hook in
+# the number space on purpose, so a stray image-only or argument-less run is
+# caught immediately after zz1 regardless of which package starts it.
+#
+# Rules:
+#   - NCZ_REFIND_HOOK=skip: exit 0 immediately.
+#   - no argument, or an argument that is not a *-t2-ncz* release: exit 0,
+#     nothing done (this is an unrelated apt/dpkg run).
+#   - a *-t2-ncz* release whose kernel image is not on this host (the run did
+#     not install a kernel -- a metadata-only or dependents-only dpkg pass):
+#     exit 0, nothing done.
+#   - a *-t2-ncz* release that zz1 already added: nothing to do, exit 0.
+#   - a *-t2-ncz* release with no entry: it re-runs the same add-only call, so
+#     a hook installed out of order still gets the kernel its side-by-side
+#     entry, and never a wipe. Promotion is still operator-only.
+#
+# The "no entry" case is decided by the tool itself: --add is idempotent and
+# writes nothing when an entry already loads the kernel, so there is no
+# check-then-act window here.
+#
+# It never copies, moves or deletes kernel files and never calls efibootmgr.
+set -u
+
+summary() { echo "zz2-ncz-refind-promote-guard: $*"; }
+
+[ "${NCZ_REFIND_HOOK:-}" = skip ] && { summary "NCZ_REFIND_HOOK=skip; nothing done"; exit 0; }
+
+if [ $# -lt 1 ] || [ -z "${1:-}" ]; then
+    summary "no kernel release argument; not a kernel install, nothing done"
+    exit 0
+fi
+KVER=$1
+case "$KVER" in
+    *-t2-ncz*) ;;
+    *) summary "$KVER is not a *-t2-ncz* kernel; nothing done"; exit 0 ;;
+esac
+
+# dpkg passes the image path as $2 on a real install. Without it (or with a
+# path that does not exist) this invocation did not install that kernel, and
+# there is nothing for an --add to describe: leave the ESP alone.
+IMG=${2:-}
+if [ -z "$IMG" ] || [ ! -f "$IMG" ]; then
+    summary "$KVER: no kernel image on this run; unrelated dpkg pass, nothing done"
+    exit 0
+fi
+
+TOOL=${NCZ_REFIND_TOOL:-/usr/local/sbin/ncz-refind-refresh-amd64}
+[ -x "$TOOL" ] || { summary "ERROR: $TOOL missing; nothing written" >&2; exit 1; }
+
+# No pre-check here on purpose. An earlier version grepped refind.conf for the
+# loader and then called the tool; between the grep and the call another writer
+# could remove the entry (TOCTOU), and any pattern difference between the grep
+# and the tool's own matching made the guard think work was done when it was
+# not. The tool's --add is idempotent and refuses to write anything when the
+# entry already loads that kernel, so the single call below is both safe and
+# atomic: it writes at most one entry, exactly once.
+rc=0
+"$TOOL" --add "$KVER" || rc=$?
+if [ "$rc" -eq 0 ]; then
+    summary "add-only entry for $KVER ensured; default boot unchanged"
+    exit 0
+fi
+summary "ERROR: add-only refresh refused for $KVER (exit $rc); nothing written" >&2
+exit "$rc"

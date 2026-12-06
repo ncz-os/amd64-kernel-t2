@@ -1,7 +1,8 @@
 #!/bin/bash
 #
-# Tests for patch_driver.sh's stable-series overlay selection and the retired
-# applesmc series.
+# Tests for patch_driver.sh's overlay selection and the retired applesmc
+# series.  NCZ-OS ships one kernel series (7.3); the 7.2.x stable-series
+# special cases are retired and must stay gone.
 #
 # These are pure-logic tests: they stub out the t2linux clone with a fixture
 # directory so the real script body can be executed without network or a kernel
@@ -49,17 +50,17 @@ APPLESMC_PATCHES=(
 # $1 = KERNEL_VERSION
 # $2 = fixture root
 # $3 = "edge" to plant the pre-retirement local 3001 overlay, so the generic
-#      "keep local overlay" branch is exercised on a non-stable tree.  The
-#      default (empty) models this branch, whose patches/ has no 3001-3009.
+#      "keep local overlay" branch is exercised for it.  The default (empty)
+#      models this branch, whose patches/ has no 3001-3009.
 # $4 = "no-local-7003" to omit the local 7003 overlay (add-from-upstream path).
 setup_fixtures() {
   local kver=$1 root=$2 applesmc=${3:-} local7003=${4:-local}
   rm -rf "${root}"
   mkdir -p "${root}/repo" "${root}/upstream" "${root}/work"
 
-  # Local repo: local overlays for 7001 (and 7003 unless suppressed), plus a
-  # 6002.  The 3001-3009 overlays are absent on this branch (retired with the
-  # applesmc series); the optional edge fixture restores 3001.
+  # Local repo: local overlays for 7001 (and 7003 unless suppressed).  The
+  # 3001-3009 overlays are absent on this branch (retired with the applesmc
+  # series); the optional edge fixture restores 3001.
   mkdir -p "${root}/repo/patches"
   if [[ "${applesmc}" == edge ]]; then
     echo 'LOCAL-3001' >"${root}/repo/patches/3001-applesmc-convert-static-structures-to-drvdata.patch"
@@ -89,12 +90,12 @@ setup_fixtures() {
   # Run the real script with git/clone stubbed out.
   cat >"${root}/git-stub" <<'STUB'
 #!/bin/bash
-# Emulate the `git -C <repo> show <rev>:<path>` call by emitting the fixture
-# preimage, so the test needs no real commit with that content.
+# Any `git -C <repo> show` would mean a retired stable-series preimage restore
+# came back: fail loudly instead of emulating it.
 if [[ "${1:-}" == "-C" ]]; then
   if [[ "${3:-}" == "show" ]]; then
-    cat "${STUB_FIXTURE}/expected-6002"
-    exit 0
+    echo "unexpected git show: $*" >&2
+    exit 97
   fi
   shift 2
   exec git "$@"
@@ -112,9 +113,6 @@ esac
 exec git "$@"
 STUB
   chmod +x "${root}/git-stub"
-
-  # Give the stub something to emit for the `git show` of the stable 6002.
-  echo 'STABLE-6002' >"${root}/expected-6002"
 
   mkdir -p "${root}/bin"
   cp "${root}/git-stub" "${root}/bin/git"
@@ -156,40 +154,48 @@ check_retired_applesmc() {
   check "${kver}: patch_driver.sh exited 0" "0" "$(cat "${WORK}/exit_status")"
 }
 
-echo "# stable series: the retired applesmc series is skipped, never copied"
-run_case 7.2.9
-check_retired_applesmc 7.2.9
 P="${WORK}/work/patches"
-check "7001 is the upstream file, not the local overlay" \
-  "UPSTREAM-7001" "$(cat "${P}/7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch")"
+
+# Assert the retired 7.2.x stable-series rules stay gone for kernel $1: the
+# local 7001 overlay wins, 6002 comes from upstream (no preimage restore) and
+# nothing is logged as a stable refresh.
+check_no_stable_series() {
+  local kver=$1
+  check "${kver}: 7001 stays the local overlay" \
+    "LOCAL-7001" "$(cat "${P}/7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch")"
+  check "${kver}: 6002 is the upstream file (no stable preimage restore)" \
+    "UPSTREAM-6002" "$(cat "${P}/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch")"
+  check "${kver}: no stable-series refresh logged" "no" \
+    "$(grep -qE 'Refreshing .* from upstream|Selected stable' "${WORK}/log" && echo yes || echo no)"
+}
+
+echo "# 7.3: the retired applesmc series is skipped, never copied"
+run_case 7.3.0-rc6
+check_retired_applesmc 7.3.0-rc6
+check_no_stable_series 7.3.0-rc6
 check "6001 (no local overlay) is added from upstream" \
   "UPSTREAM-6001" "$(cat "${P}/6001-drm-amd-pm-Fix-boot-problems-in-5300.patch")"
-check "6002 stable preimage is restored for 7.2.9" \
-  "STABLE-6002" "$(cat "${P}/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch")"
 check "7002 is skipped as upstream" \
   "no" "$([ -e "${P}/7002-drm-amdgpu-reset-VI-ASIC-on-MacBookPro15-1.patch" ] && echo yes || echo no)"
 check "7003 (local overlay present) is kept" \
   "LOCAL-7003" "$(cat "${P}/7003-amdgpu-add-support-for-5K.patch")"
 
-echo "# the retired-applesmc and refresh guards must persist on 7.2.10"
-run_case 7.2.10
-check_retired_applesmc 7.2.10
-check "7001 refreshed on 7.2.10 too" \
-  "UPSTREAM-7001" "$(cat "${P}/7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch")"
-check "6002 stable preimage restored on 7.2.10 too" \
-  "STABLE-6002" "$(cat "${P}/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch")"
+echo "# the 7.2.x stable-series special cases are retired: a 7.2 version string gets no special treatment"
+run_case 7.2.9
+check_retired_applesmc 7.2.9
+check_no_stable_series 7.2.9
 
-echo "# the 7.3 edge line must keep its local overlays"
-run_case 7.3.0-rc5 edge
-check "3001 stays local on the 7.3 edge line" \
+echo "# a local 3001 overlay is kept as-is (the upstream copy is still skipped)"
+run_case 7.3.0-rc6 edge
+check "3001 stays local" \
   "LOCAL-3001" "$(cat "${P}/3001-applesmc-convert-static-structures-to-drvdata.patch")"
-check "7001 stays local on the 7.3 edge line" \
+check "7001 stays local" \
   "LOCAL-7001" "$(cat "${P}/7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch")"
-check "7003 stays local on the 7.3 edge line" \
+check "7003 stays local" \
   "LOCAL-7003" "$(cat "${P}/7003-amdgpu-add-support-for-5K.patch")"
 
 echo "# a non-applesmc upstream patch with no local overlay is still added"
-run_case 7.2.9 "" no-local-7003
+run_case 7.3.0-rc6 "" no-local-7003
 check "7003 (no local overlay) is added from upstream" \
   "UPSTREAM-7003" "$(cat "${P}/7003-amdgpu-add-support-for-5K.patch")"
 

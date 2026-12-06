@@ -1,0 +1,1587 @@
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Linux version 7.3.0-t2-ncz-rxbidi (root@6213b4aa4fa8) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Wed Oct 21 12:30:23 UTC 2026
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Command line: root=PARTUUID=b7fac9ad-4b4f-4bb3-8418-8002528df526 rootwait rootfstype=btrfs rw rootflags=subvol=@rootfs console=tty0 systemd.condition_first_boot=false audit_backlog_limit=8192 nouveau.runpm=0 systemd.unit=multi-user.target intel_iommu=on initrd=\initrd.img-7.3.0-t2-ncz-rxbidi
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-provided physical RAM map:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000000000000-0x000000000009efff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000000009f000-0x00000000000fffff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000000100000-0x000000003fffffff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000040000000-0x00000000403fffff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000040400000-0x0000000067503fff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000067504000-0x0000000067683fff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000067684000-0x0000000068185fff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000068186000-0x0000000068186fff]  ACPI NVS
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000068187000-0x0000000068187fff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000068188000-0x000000006850dfff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000006850e000-0x000000006850efff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000006850f000-0x000000007ac0efff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000007ac0f000-0x000000007aedefff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000007aedf000-0x000000007af9efff]  ACPI NVS
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000007af9f000-0x000000007affefff]  ACPI data
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000007afff000-0x000000007affffff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x000000007b000000-0x000000007fffffff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [gap 0x0000000080000000-0x00000000dfffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x00000000e0000000-0x00000000efffffff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [gap 0x00000000f0000000-0x00000000fe00ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x00000000fe010000-0x00000000fe010fff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [gap 0x00000000fe011000-0x00000000ff95afff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x00000000ff95b000-0x00000000ff989fff]  device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [gap 0x00000000ff98a000-0x00000000ffffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: BIOS-e820: [mem 0x0000000100000000-0x000000047effffff]  System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NX (Execute Disable) protection: active
+Oct 21 09:08:53 ncz-alioth-3184 kernel: APIC: Static calls initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: EFI v2.4 by Apple
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: Apple Mac detected, using EFI v1.10 runtime services only
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: ACPI=0x7affe000 ACPI 2.0=0x7affe014 SMBIOS=0x7aed0000 SMBIOS 3.0=0x7aece000 INITRD=0x66a60f98 
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: Remove mem83: MMIO range=[0xe0000000-0xefffffff] (256MB) from e820 map
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: remove [mem 0xe0000000-0xefffffff] device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: Not removing mem84: MMIO range=[0xfe010000-0xfe010fff] (4KB) from e820 map
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: Not removing mem85: MMIO range=[0xff95b000-0xff989fff] (188KB) from e820 map
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMI: SMBIOS 3.3.0 present.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMI: Apple Inc. MacBookPro16,1/Mac-E1008331FDC96864, BIOS 2103.100.6.0.0 (iBridge: 23.16.15067.0.0,0) 04/18/2026
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMI: Memory slots populated: 2/2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: tsc: Detected 2600.000 MHz processor
+Oct 21 09:08:53 ncz-alioth-3184 kernel: tsc: Detected 2599.992 MHz TSC
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: update [mem 0x00000000-0x00000fff] System RAM ==> device reserved
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: remove [mem 0x000a0000-0x000fffff] System RAM
+Oct 21 09:08:53 ncz-alioth-3184 kernel: last_pfn = 0x47f000 max_arch_pfn = 0x400000000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MTRR map: 4 entries (2 fixed + 2 variable; max 22), built from 10 variable MTRRs
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+Oct 21 09:08:53 ncz-alioth-3184 kernel: last_pfn = 0x7b000 max_arch_pfn = 0x400000000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Using GB pages for direct mapping
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Secure boot disabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RAMDISK: [mem 0x5edd7000-0x607aefff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Early table checksum verification disabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: RSDP 0x000000007AFFE014 000024 (v02 APPLE )
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: XSDT 0x000000007AFFD148 0000CC (v01 APPLE  Apple00  00000000      01000013)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: FACP 0x000000007AFF0000 0000F4 (v05 APPLE  Apple00  00000000 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: DSDT 0x000000007AFE4000 0072C3 (v02 APPLE  MacXX    00150001 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: FACS 0x000000007AF37000 000040
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFFC000 000581 (v02 PmRef  Cpu0Ist  00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFFB000 0005FC (v02 PmRef  ApIst    00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFFA000 000370 (v02 PmRef  Cpu0Cst  00003001 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFF9000 00024A (v02 PmRef  ApCst    00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFF7000 001BCD (v02 CpuRef CpuSsdt  00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFF3000 0031C6 (v02 SaSsdt SaSsdt   00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: ECDT 0x000000007AFF2000 000053 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: HPET 0x000000007AFEF000 000038 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: APIC 0x000000007AFEE000 00012C (v02 APPLE  Apple00  00000001 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SBST 0x000000007AFEC000 000030 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFE3000 000024 (v01 APPLE  SmcDppt  00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFE2000 000AF0 (v02 APPLE  PEG0GFX0 00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFDE000 000031 (v01 APPLE  SsdtS3   00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFDD000 000051 (v01 APPLE  SataAhci 00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFDC000 0000B8 (v01 APPLE  Sdxc     00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFCB000 00D1DB (v02 APPLE  TbtPEG12 00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0x000000007AFCA000 000B9A (v02 APPLE  Xhci     00001000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: DMAR 0x000000007AFC9000 000088 (v01 APPLE  EDK2     00000002      01000013)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: MCFG 0x000000007AFED000 00003C (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: VFCT 0x000000007AFBA000 00EE84 (v01 APPLE  Apple00  00000001 AMD  31504F47)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving FACP table memory at [mem 0x7aff0000-0x7aff00f3]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving DSDT table memory at [mem 0x7afe4000-0x7afeb2c2]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving FACS table memory at [mem 0x7af37000-0x7af3703f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7affc000-0x7affc580]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7affb000-0x7affb5fb]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7affa000-0x7affa36f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7aff9000-0x7aff9249]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7aff7000-0x7aff8bcc]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7aff3000-0x7aff61c5]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving ECDT table memory at [mem 0x7aff2000-0x7aff2052]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving HPET table memory at [mem 0x7afef000-0x7afef037]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving APIC table memory at [mem 0x7afee000-0x7afee12b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SBST table memory at [mem 0x7afec000-0x7afec02f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afe3000-0x7afe3023]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afe2000-0x7afe2aef]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afde000-0x7afde030]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afdd000-0x7afdd050]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afdc000-0x7afdc0b7]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afcb000-0x7afd81da]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving SSDT table memory at [mem 0x7afca000-0x7afcab99]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving DMAR table memory at [mem 0x7afc9000-0x7afc9087]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving MCFG table memory at [mem 0x7afed000-0x7afed03b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Reserving VFCT table memory at [mem 0x7afba000-0x7afc8e83]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: DMI detected to setup _OSI("Darwin"): Apple hardware
+Oct 21 09:08:53 ncz-alioth-3184 kernel: No NUMA configuration found
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Faking a node at [mem 0x0000000000000000-0x000000047effffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NODE_DATA(0) allocated [mem 0x47efd4f40-0x47effffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Reserving Intel graphics memory at [mem 0x7c000000-0x7fffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PM-Timer IO Port: 0x1808
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x01] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x02] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x03] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x04] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x05] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x06] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x07] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x08] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x09] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0a] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0b] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0c] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0d] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0e] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x0f] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: LAPIC_NMI (acpi_id[0x10] high edge lint[0x1])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: IOAPIC[0]: apic_id 2, version 32, address 0xfec00000, GSI 0-23
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Using ACPI (MADT) for SMP configuration information
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: HPET id: 0x8086a201 base: 0xfed00000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: TSC deadline timer available
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Max. logical packages:   1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Max. logical nodes:      1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Num. nodes per package:  1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Max. logical dies:       1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Max. dies per package:   1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Max. threads per core:   2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Num. cores per package:     6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Num. threads per package:  12
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU topo: Allowing 12 present CPUs plus 0 hotplug CPUs
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x40000000-0x403fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x67504000-0x67683fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x68186000-0x68187fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x6850e000-0x6850efff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x7ac0f000-0x7affefff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: hibernation: Registered nosave memory: [mem 0x7b000000-0xffffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: [gap 0x80000000-0xfe00ffff] available for PCI devices
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Booting paravirtualized kernel on bare hardware
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645519600211568 ns
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Zone ranges:
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   Normal   [mem 0x0000000100000000-0x000000047effffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   Device   empty
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Movable zone start for each node
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Early memory node ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000000001000-0x000000000009efff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000000100000-0x000000003fffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000040400000-0x0000000067503fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000067684000-0x0000000068185fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000068188000-0x000000006850dfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x000000006850f000-0x000000007ac0efff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x000000007afff000-0x000000007affffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   node   0: [mem 0x0000000100000000-0x000000047effffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Initmem setup node 0 [mem 0x0000000000001000-0x000000047effffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA: 1 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA: 97 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA32: 1024 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA32: 384 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone DMA32: 1008 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone Normal: 20480 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: On node 0, zone Normal: 4096 pages in unavailable ranges
+Oct 21 09:08:53 ncz-alioth-3184 kernel: setup_percpu: NR_CPUS:8192 nr_cpumask_bits:12 nr_cpu_ids:12 nr_node_ids:1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: percpu: Embedded 63 pages/cpu s221184 r8192 d28672 u262144
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcpu-alloc: s221184 r8192 d28672 u262144 alloc=1*2097152
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcpu-alloc: [0] 00 01 02 03 04 05 06 07 [0] 08 09 10 11 -- -- -- -- 
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Kernel command line: root=PARTUUID=b7fac9ad-4b4f-4bb3-8418-8002528df526 rootwait rootfstype=btrfs rw rootflags=subvol=@rootfs console=tty0 systemd.condition_first_boot=false audit_backlog_limit=8192 nouveau.runpm=0 systemd.unit=multi-user.target intel_iommu=on initrd=\initrd.img-7.3.0-t2-ncz-rxbidi
+Oct 21 09:08:53 ncz-alioth-3184 kernel: audit: audit_backlog_limit: 8192
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: IOMMU enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: random: crng init done
+Oct 21 09:08:53 ncz-alioth-3184 kernel: printk: log buffer data + meta data: 131072 + 557056 = 688128 bytes
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Dentry cache hash table entries: 2097152 (order: 12, 16777216 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Inode-cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: software IO TLB: area num 16.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Fallback order for Node 0: 0 
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Built 1 zonelists, mobility grouping on.  Total pages: 4167211
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Policy zone: Normal
+Oct 21 09:08:53 ncz-alioth-3184 kernel: mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+Oct 21 09:08:53 ncz-alioth-3184 kernel: SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=12, Nodes=1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Kernel/User page tables isolation: enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ftrace: allocating 50126 entries in 196 pages
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ftrace: allocated 196 pages with 3 groups
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Dynamic Preempt: lazy
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu: Preemptible hierarchical RCU implementation.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu:         RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=12.
+Oct 21 09:08:53 ncz-alioth-3184 kernel:         Trampoline variant of Tasks RCU enabled.
+Oct 21 09:08:53 ncz-alioth-3184 kernel:         Rude variant of Tasks RCU enabled.
+Oct 21 09:08:53 ncz-alioth-3184 kernel:         Tracing variant of Tasks RCU enabled.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=12
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RCU Tasks: Setting shift to 4 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=12.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RCU Tasks Rude: Setting shift to 4 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=12.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NR_IRQS: 524544, nr_irqs: 520, preallocated irqs: 16
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu: srcu_init: Setting srcu_struct sizes based on contention.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Console: colour dummy device 80x25
+Oct 21 09:08:53 ncz-alioth-3184 kernel: printk: legacy console [tty0] enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Core revision 20260408
+Oct 21 09:08:53 ncz-alioth-3184 kernel: hpet: HPET dysfunctional in PC10. Force disabled.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: APIC: Switch to symmetric I/O mode setup
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: Host address width 39
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: DRHD base: 0x000000fed90000 flags: 0x0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: dmar0: reg_base_addr fed90000 ver 1:0 cap 1c0000c40660462 ecap 19e2ff0505e
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: DRHD base: 0x000000fed91000 flags: 0x1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: dmar1: reg_base_addr fed91000 ver 1:0 cap d2008c40660462 ecap f050da
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: RMRR base: 0x0000007b800000 end: 0x0000007fffffff
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR-IR: IOAPIC id 2 under DRHD base  0xfed91000 IOMMU 1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR-IR: HPET id 0 under DRHD base 0xfed91000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR-IR: Queued invalidation will be enabled to support x2apic and Intr-remapping.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR-IR: Enabled IRQ remapping in x2apic mode
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x2apic enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: APIC: Switched APIC routing to: cluster x2apic
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x257a34a6eea, max_idle_ns: 440795264358 ns
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Calibrating delay loop (skipped), value calculated using timer frequency.. 5199.98 BogoMIPS (lpj=10399968)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/cpu: SGX disabled or unsupported by BIOS.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: CPU0: Thermal monitoring enabled (TM1)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Last level dTLB entries: 4KB 64, 2MB 32, 4MB 32, 1GB 4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: process: using mwait in idle threads
+Oct 21 09:08:53 ncz-alioth-3184 kernel: mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl
+Oct 21 09:08:53 ncz-alioth-3184 kernel: SRBDS: Mitigation: Microcode
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V2 : Mitigation: IBRS
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RETBleed: Mitigation: IBRS
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V2 : User space: Mitigation: STIBP via prctl
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MDS: Mitigation: Clear CPU buffers
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MMIO Stale Data: Mitigation: Clear CPU buffers
+Oct 21 09:08:53 ncz-alioth-3184 kernel: VMSCAPE: Mitigation: IBPB before exit to userspace
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V2 : Enabling IBPB for BPF
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+Oct 21 09:08:53 ncz-alioth-3184 kernel: GDS: Mitigation: Microcode
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: xstate_offset[3]:  832, xstate_sizes[3]:   64
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: xstate_offset[4]:  896, xstate_sizes[4]:   64
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/fpu: Enabled xstate features 0x1f, context size is 960 bytes, using 'compacted' format.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pid_max: default: 32768 minimum: 301
+Oct 21 09:08:53 ncz-alioth-3184 kernel: landlock: Up and running.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Yama: becoming mindful.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: AppArmor: AppArmor initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: TOMOYO Linux initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: LSM support for eBPF active
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Mount-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Mountpoint-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: VFS: Finished mounting rootfs on nullfs
+Oct 21 09:08:53 ncz-alioth-3184 kernel: smpboot: CPU0: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz (family: 0x6, model: 0x9e, stepping: 0xa)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Performance Events: PEBS fmt3+, Skylake events, 32-deep LBR, full-width counters, Intel PMU driver.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... version:                   4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... bit width:                 48
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... generic counters:          4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... generic bitmap:            000000000000000f
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... fixed-purpose counters:    3
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... fixed-purpose bitmap:      0000000000000007
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... value mask:                0000ffffffffffff
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... max period:                00007fffffffffff
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ... global_ctrl mask:          000000070000000f
+Oct 21 09:08:53 ncz-alioth-3184 kernel: signal: max sigframe size: 2032
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Estimated ratio of average max frequency by base frequency (times 1024): 1654
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu: Hierarchical SRCU implementation.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rcu:         Max phase no-delay instances is 1000.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Timer migration: 2 hierarchy levels; 8 children per group; 2 crossnode level
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NMI watchdog: Enabled. Permanently consumes one hw-PMU counter.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: smp: Bringing up secondary CPUs ...
+Oct 21 09:08:53 ncz-alioth-3184 kernel: smpboot: x86: Booting SMP configuration:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: .... node  #0, CPUs:        #1  #2  #3  #4  #5  #6  #7  #8  #9 #10 #11
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MMIO Stale Data CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/processor_mmio_stale_data.html for more details.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: VMSCAPE: SMT on, STIBP is required for full protection. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/vmscape.html for more details.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: smp: Brought up 1 node, 12 CPUs
+Oct 21 09:08:53 ncz-alioth-3184 kernel: smpboot: Total of 12 processors activated (62399.80 BogoMIPS)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: node 0 deferred pages initialised in 16ms
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Memory: 15966832K/16668844K available (18143K kernel code, 3442K rwdata, 13624K rodata, 4664K init, 4712K bss, 685300K reserved, 0K cma-reserved)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: devtmpfs: initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/mm: Memory block size: 128MB
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PM: Registering ACPI NVS region [mem 0x68186000-0x68186fff] (4096 bytes)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PM: Registering ACPI NVS region [mem 0x7aedf000-0x7af9efff] (786432 bytes)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: posixtimers hash table entries: 8192 (order: 5, 131072 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: futex hash table entries: 4096 (262144 bytes on 1 NUMA nodes, total 256 KiB, linear).
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_NETLINK/PF_ROUTE protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMA: preallocated 2048 KiB GFP_KERNEL pool for atomic allocations
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMA: preallocated 2048 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMA: preallocated 2048 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+Oct 21 09:08:53 ncz-alioth-3184 kernel: audit: initializing netlink subsys (disabled)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: audit: type=2000 audit(1792588131.024:1): state=initialized audit_enabled=0 res=1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: thermal_sys: Registered thermal governor 'fair_share'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: thermal_sys: Registered thermal governor 'bang_bang'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: thermal_sys: Registered thermal governor 'step_wise'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: thermal_sys: Registered thermal governor 'user_space'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: thermal_sys: Registered thermal governor 'power_allocator'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: cpuidle: using governor ladder
+Oct 21 09:08:53 ncz-alioth-3184 kernel: cpuidle: using governor menu
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efi: Freeing EFI boot services memory: 250404K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI FADT declares the system doesn't support PCIe ASPM, so disable it
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: ECAM [mem 0xe0000000-0xef1fffff] (base 0xe0000000) for domain 0000 [bus 00-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: Using configuration type 1 for base access
+Oct 21 09:08:53 ncz-alioth-3184 kernel: kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+Oct 21 09:08:53 ncz-alioth-3184 kernel: HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+Oct 21 09:08:53 ncz-alioth-3184 kernel: HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+Oct 21 09:08:53 ncz-alioth-3184 kernel: HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Disabled all _OSI OS vendors
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Added _OSI(Module Device)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Added _OSI(Processor Device)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Added _OSI(Processor Aggregator Device)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Added _OSI(Darwin)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: 14 ACPI AML tables successfully acquired and loaded
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: EC started
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: interrupt blocked
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: Boot ECDT EC used to handle transactions
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: BIOS _OSI(Darwin) query honored via DMI
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: [Firmware Bug]: BIOS _OSI(Linux) query ignored
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: \_SB_: platform _OSC: OS support mask [002e7eff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Dynamic OEM Table Load:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: AE_ALREADY_EXISTS, SSDT 0xFFFF88888154DC00 Table is already loaded (20260408/tbdata-548)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU0.GCAP due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU0._OSC due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Marking method _OSC as Serialized because of AE_ALREADY_EXISTS error
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Dynamic OEM Table Load:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: AE_ALREADY_EXISTS, SSDT 0xFFFF888881544800 Table is already loaded (20260408/tbdata-548)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU0.GCAP due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU0._PDC due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Marking method _PDC as Serialized because of AE_ALREADY_EXISTS error
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Dynamic OEM Table Load:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: AE_ALREADY_EXISTS, SSDT 0xFFFF888881541800 Table is already loaded (20260408/tbdata-548)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU1.APPT due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU1.GCAP due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU1._PDC due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Marking method _PDC as Serialized because of AE_ALREADY_EXISTS error
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Dynamic OEM Table Load:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: SSDT 0xFFFF8888815A9000 000AB0 (v02 PmRef  ApPsd    00003000 INTL 20160930)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Dynamic OEM Table Load:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: AE_ALREADY_EXISTS, SSDT 0xFFFF88888154DC00 Table is already loaded (20260408/tbdata-548)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU1.APCT due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU2.GCAP due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI Error: Aborting method \_PR.CPU2._PDC due to previous error (AE_ALREADY_EXISTS) (20260408/psparse-543)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Marking method _PDC as Serialized because of AE_ALREADY_EXISTS error
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Interpreter enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PM: (supports S0 S3 S4 S5)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Using IOAPIC for interrupt routing
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: Ignoring E820 reservations for host bridge windows
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: Enabled 7 GPEs in block 00 to 7F
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0A08:00: _OSC: OS assumes control of [PCIeHotplug SHPCHotplug AER PCIeCapability LTR DPC]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0A08:00: [Firmware Info]: ECAM [mem 0xe0000000-0xef1fffff] for domain 0000 [bus 00-f1] only partially covers this bridge
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI host bridge to bus 0000:00
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000fffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [mem 0x80000000-0xfeafffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [mem 0x4000000000-0x7fffffffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: root bus resource [bus 00-ff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:00.0: [8086:3ec4] type 00 class 0x060000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: [8086:1901] type 01 class 0x060400 PCIe Root Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: PCI bridge to [bus 01-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [mem 0x81500000-0x816fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: [8086:1905] type 01 class 0x060400 PCIe Root Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: PCI bridge to [bus 06-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: [8086:1909] type 01 class 0x060400 PCIe Root Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: PCI bridge to [bus 7c-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: [8086:3e9b] type 00 class 0x030000 PCIe Root Complex Integrated Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: BAR 0 [mem 0x80000000-0x80ffffff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: BAR 2 [mem 0xa0000000-0xafffffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: BAR 4 [io  0x4000-0x403f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:12.0: [8086:a379] type 00 class 0x118000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:12.0: BAR 0 [mem 0x81712000-0x81712fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.0: [8086:a36d] type 00 class 0x0c0330 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.0: BAR 0 [mem 0x81700000-0x8170ffff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.0: PME# supported from D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.2: [8086:a36f] type 00 class 0x050000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.2: BAR 0 [mem 0x81710000-0x81711fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.2: BAR 2 [mem 0x81713000-0x81713fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:16.0: [8086:a360] type 00 class 0x078000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:16.0: BAR 0 [mem 0x81714000-0x81714fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:16.0: PME# supported from D3hot
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: [8086:a340] type 01 class 0x060400 PCIe Root Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: PCI bridge to [bus 04]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0:   bridge window [mem 0xc0400000-0xc16fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: [8086:a338] type 01 class 0x060400 PCIe Root Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: PCI bridge to [bus 05]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0:   bridge window [mem 0x81000000-0x814fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1e.0: [8086:a328] type 00 class 0x078000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1e.0: BAR 0 [mem 0x00000000-0x00000fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.0: [8086:a313] type 00 class 0x060100 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.4: [8086:a323] type 00 class 0x0c0500 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.4: BAR 0 [mem 0x81716000-0x817160ff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.4: BAR 4 [io  0x4040-0x405f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.5: [8086:a324] type 00 class 0x0c8000 conventional PCI endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.5: BAR 0 [mem 0xfe010000-0xfe010fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: [1002:1478] type 01 class 0x060400 PCIe Switch Upstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: BAR 0 [mem 0x81600000-0x81603fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: PCI bridge to [bus 02-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: 63.008 Gb/s available PCIe bandwidth, limited by 8.0 GT/s PCIe x8 link at 0000:00:01.0 (capable of 126.024 Gb/s with 16.0 GT/s PCIe x8 link)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: PCI bridge to [bus 01-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: [1002:1479] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: PCI bridge to [bus 03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: PCI bridge to [bus 02-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: [1002:7340] type 00 class 0x030000 PCIe Legacy Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: BAR 0 [mem 0xb0000000-0xbfffffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: BAR 2 [mem 0xc0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: BAR 4 [io  0x3000-0x30ff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: BAR 5 [mem 0x81500000-0x8157ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: ROM [mem 0x81580000-0x8159ffff pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: PME# supported from D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: 63.008 Gb/s available PCIe bandwidth, limited by 8.0 GT/s PCIe x8 link at 0000:00:01.0 (capable of 252.048 Gb/s with 16.0 GT/s PCIe x16 link)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.1: [1002:ab38] type 00 class 0x040300 PCIe Legacy Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.1: BAR 0 [mem 0x815a0000-0x815a3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.1: PME# supported from D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: PCI bridge to [bus 03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Upstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: PCI bridge to [bus 07-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: PCI bridge to [bus 06-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: PCI bridge to [bus 08]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0:   bridge window [mem 0x81900000-0x819fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: PCI bridge to [bus 0a-42]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [io  0x5000-0x6fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [mem 0x81a00000-0x889fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [mem 0xc1700000-0xc86fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: PCI bridge to [bus 09]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0:   bridge window [mem 0x81800000-0x818fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: PCI bridge to [bus 43-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [io  0x7000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [mem 0x88a00000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [mem 0xc8700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: PCI bridge to [bus 07-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: [8086:15eb] type 00 class 0x088000 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: BAR 0 [mem 0x81900000-0x8193ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: BAR 1 [mem 0x81940000-0x81940fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: PCI bridge to [bus 08]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: PCI bridge to [bus 0a-42]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:09:00.0: [8086:15ec] type 00 class 0x0c0330 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:09:00.0: BAR 0 [mem 0x81800000-0x8180ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:09:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:09:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: PCI bridge to [bus 09]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: PCI bridge to [bus 43-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Upstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: PCI bridge to [bus 7d-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: PCI bridge to [bus 7c-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: PCI bridge to [bus 7e]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0:   bridge window [mem 0x8fb00000-0x8fbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: PCI bridge to [bus 80-b8]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [io  0x9000-0xafff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [mem 0x8fc00000-0x96bfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [mem 0xcf700000-0xd66fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: PCI bridge to [bus 7f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0:   bridge window [mem 0x8fa00000-0x8fafffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: [8086:15ea] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: PCI bridge to [bus b9-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [io  0xb000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [mem 0x96c00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [mem 0xd6700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: PCI bridge to [bus 7d-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: [8086:15eb] type 00 class 0x088000 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: BAR 0 [mem 0x8fb00000-0x8fb3ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: BAR 1 [mem 0x8fb40000-0x8fb40fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: PCI bridge to [bus 7e]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Upstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: PCI bridge to [bus 81-86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0:   bridge window [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: PCI bridge to [bus 80-b8]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [1-2] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [2-2] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [3] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [4] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [5] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: PCI bridge to [bus 82]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0:   bridge window [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: PCI bridge to [bus 83]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: PCI bridge to [bus 84]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: PCI bridge to [bus 85]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: [8086:0b26] type 01 class 0x060400 PCIe Switch Downstream Port
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: PCI bridge to [bus 86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: enabling Extended Tags
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: PCI bridge to [bus 81-86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [1-3] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:82:00.0: [8086:0b27] type 00 class 0x0c0330 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:82:00.0: BAR 0 [mem 0x8fc00000-0x8fc0ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:82:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:82:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: PCI bridge to [bus 82]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: PCI bridge to [bus 83]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: PCI bridge to [bus 84]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: PCI bridge to [bus 85]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpiphp: Slot [1-4] registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: PCI bridge to [bus 86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7f:00.0: [8086:15ec] type 00 class 0x0c0330 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7f:00.0: BAR 0 [mem 0x8fa00000-0x8fa0ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7f:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7f:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: PCI bridge to [bus 7f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: PCI bridge to [bus b9-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: [106b:2005] type 00 class 0x018002 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: BAR 0 [mem 0xc0400000-0xc07fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: BAR 2 [mem 0xc1400000-0xc147ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: BAR 4 [mem 0xc1600000-0xc160ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: [106b:1801] type 00 class 0x000000 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: BAR 0 [mem 0xc0800000-0xc0bfffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: BAR 2 [mem 0xc1480000-0xc14fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: BAR 4 [mem 0xc1610000-0xc161ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: [106b:1802] type 00 class 0x000000 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: BAR 0 [mem 0xc0c00000-0xc0ffffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: BAR 2 [mem 0xc1500000-0xc157ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: BAR 4 [mem 0xc1620000-0xc162ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: [106b:1803] type 00 class 0x040100 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: BAR 0 [mem 0xc1000000-0xc13fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: BAR 2 [mem 0xc1580000-0xc15fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: BAR 4 [mem 0xc1630000-0xc163ffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: PME# supported from D0 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: PCI bridge to [bus 04]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: [14e4:4464] type 00 class 0x028000 PCIe Endpoint
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: BAR 0 [mem 0x81400000-0x81407fff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: BAR 2 [mem 0x81000000-0x813fffff 64bit]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: supports D1 D2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: PCI bridge to [bus 05]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ERROR: Unable to locate IOAPIC for GSI 34
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKA configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKB configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKC configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKD configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKE configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKF configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKG configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: PCI: Interrupt link LNKH configured for IRQ 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: interrupt unblocked
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: event unblocked
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: EC: GPE=0x6e
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: \_SB_.PCI0.LPCB.EC__: Boot ECDT EC initialization complete
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ACPI: \_SB_.PCI0.LPCB.EC__: EC: Used to handle transactions and events
+Oct 21 09:08:53 ncz-alioth-3184 kernel: iommu: Default domain type: Translated
+Oct 21 09:08:53 ncz-alioth-3184 kernel: iommu: DMA domain TLB invalidation policy: lazy mode
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pps_core: LinuxPPS API ver. 1 registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PTP clock support registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: EDAC MC: Ver: 3.0.0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efivars: Registered efivars operations
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NetLabel: Initializing
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NetLabel:  domain hash size = 128
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NetLabel:  unlabeled traffic allowed by default
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: Using ACPI for IRQ routing
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI: pci_cache_line_size set to 64 bytes
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x0009f000-0x0009ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x67504000-0x67ffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x68186000-0x6bffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x6850e000-0x6bffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x7ac0f000-0x7bffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x7b000000-0x7bffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: e820: register RAM buffer resource [mem 0x47f000000-0x47fffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: vgaarb: setting as boot VGA device
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: vgaarb: bridge control possible
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: vgaarb: setting as boot VGA device (overriding previous)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: vgaarb: bridge control possible
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: vgaarb: VGA device added: decodes=io+mem,owns=none,locks=none
+Oct 21 09:08:53 ncz-alioth-3184 kernel: vgaarb: loaded
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: Switched to clocksource tsc-early
+Oct 21 09:08:53 ncz-alioth-3184 kernel: VFS: Disk quotas dquot_6.6.0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: AppArmor: AppArmor Filesystem Enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x002e-0x002f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x004e-0x004f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0061]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0063]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0065]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0067]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0080]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x0092]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Skipped [io  0x00b2-0x00b3]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Reserved [io  0xffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Reserved [io  0x1800-0x18fe]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:00: Reserved [io  0x0800-0x087f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfed10000-0xfed17fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfed18000-0xfed18fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfed19000-0xfed19fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xe0000000-0xefffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfed20000-0xfed3ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Could not reserve [mem 0xfed90000-0xfed93fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfed45000-0xfed8ffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Could not reserve [mem 0xff000000-0xffffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfee00000-0xfeefffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0x40000000-0x403fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfd000000-0xfdffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfe010000-0xfe010fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Could not reserve [mem 0xfe036000-0xfe0affff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfc800000-0xfcffffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfe100000-0xfe1fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: acpi PNP0C02:01: Reserved [mem 0xfe200000-0xfe3fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pnp: PnP ACPI init
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pnp: PnP ACPI: found 1 devices
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: assigning 4 device properties
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: assigning 8 device properties
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: assigning 9 device properties
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: assigning 3 device properties
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: assigning 76 device properties
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_INET protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: IP idents hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: tcp_listen_portaddr_hash hash table entries: 8192 (order: 5, 131072 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: TCP established hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: TCP: Hash tables configured (established 131072 bind 65536)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: MPTCP token hash table entries: 16384 (order: 7, 393216 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: UDP hash table entries: 8192 (order: 7, 524288 bytes, linear)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_UNIX/PF_LOCAL protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_XDP protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [io  0x1000-0x0fff] to [bus 83] add_size 1000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 83] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem 0x00100000-0x000fffff] to [bus 83] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [io  0x1000-0x0fff] to [bus 84] add_size 1000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 84] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem 0x00100000-0x000fffff] to [bus 84] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [io  0x1000-0x0fff] to [bus 85] add_size 1000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 85] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem 0x00100000-0x000fffff] to [bus 85] add_size 200000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [io  0x1000-0x0fff] to [bus 81-86] add_size 3000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 81-86] add_size 600000 add_align 100000
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1e.0: BAR 0 [mem 0x4000000000-0x4000000fff 64bit]: assigned
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: PCI bridge to [bus 03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: PCI bridge to [bus 02-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: PCI bridge to [bus 01-03]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [mem 0x81500000-0x816fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0:   bridge window [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: PCI bridge to [bus 08]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0:   bridge window [mem 0x81900000-0x819fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: PCI bridge to [bus 0a-42]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [io  0x5000-0x6fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [mem 0x81a00000-0x889fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0:   bridge window [mem 0xc1700000-0xc86fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: PCI bridge to [bus 09]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0:   bridge window [mem 0x81800000-0x818fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: PCI bridge to [bus 43-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [io  0x7000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [mem 0x88a00000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0:   bridge window [mem 0xc8700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: PCI bridge to [bus 07-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0:   bridge window [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: PCI bridge to [bus 06-7b]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1:   bridge window [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: PCI bridge to [bus 7e]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0:   bridge window [mem 0x8fb00000-0x8fbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [mem 0xcf700000-0xcfcfffff 64bit pref]: assigned
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [io  size 0x3000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [io  size 0x3000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [io  size 0x3000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: bridge window [io  size 0x3000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem 0xcf700000-0xcf8fffff 64bit pref]: assigned
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem 0xcf900000-0xcfafffff 64bit pref]: assigned
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem 0xcfb00000-0xcfcfffff 64bit pref]: assigned
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem size 0x00200000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [mem size 0x00200000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [io  size 0x1000]: can't assign; no space
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: bridge window [io  size 0x1000]: failed to assign
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: PCI bridge to [bus 82]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0:   bridge window [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: PCI bridge to [bus 83]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0:   bridge window [mem 0xcf700000-0xcf8fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: PCI bridge to [bus 84]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0:   bridge window [mem 0xcf900000-0xcfafffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: PCI bridge to [bus 85]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0:   bridge window [mem 0xcfb00000-0xcfcfffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: PCI bridge to [bus 86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: PCI bridge to [bus 81-86]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0:   bridge window [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0:   bridge window [mem 0xcf700000-0xcfcfffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: PCI bridge to [bus 80-b8]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [io  0x9000-0xafff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [mem 0x8fc00000-0x96bfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0:   bridge window [mem 0xcf700000-0xd66fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: PCI bridge to [bus 7f]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0:   bridge window [mem 0x8fa00000-0x8fafffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: PCI bridge to [bus b9-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [io  0xb000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [mem 0x96c00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0:   bridge window [mem 0xd6700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: PCI bridge to [bus 7d-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0:   bridge window [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: PCI bridge to [bus 7c-f1]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2:   bridge window [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: PCI bridge to [bus 04]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0:   bridge window [mem 0xc0400000-0xc16fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: PCI bridge to [bus 05]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0:   bridge window [mem 0x81000000-0x814fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: Some PCI device resources are unassigned, try booting with pci=realloc
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000fffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: resource 7 [mem 0x80000000-0xfeafffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:00: resource 8 [mem 0x4000000000-0x7fffffffff window]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:01: resource 0 [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:01: resource 1 [mem 0x81500000-0x816fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:01: resource 2 [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:02: resource 0 [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:02: resource 1 [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:02: resource 2 [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:03: resource 0 [io  0x3000-0x3fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:03: resource 1 [mem 0x81500000-0x815fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:03: resource 2 [mem 0xb0000000-0xc01fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:06: resource 0 [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:06: resource 1 [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:06: resource 2 [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:07: resource 0 [io  0x5000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:07: resource 1 [mem 0x81800000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:07: resource 2 [mem 0xc1700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:08: resource 1 [mem 0x81900000-0x819fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:0a: resource 0 [io  0x5000-0x6fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:0a: resource 1 [mem 0x81a00000-0x889fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:0a: resource 2 [mem 0xc1700000-0xc86fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:09: resource 1 [mem 0x81800000-0x818fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:43: resource 0 [io  0x7000-0x8fff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:43: resource 1 [mem 0x88a00000-0x8f9fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:43: resource 2 [mem 0xc8700000-0xcf6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7c: resource 0 [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7c: resource 1 [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7c: resource 2 [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7d: resource 0 [io  0x9000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7d: resource 1 [mem 0x8fa00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7d: resource 2 [mem 0xcf700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7e: resource 1 [mem 0x8fb00000-0x8fbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:80: resource 0 [io  0x9000-0xafff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:80: resource 1 [mem 0x8fc00000-0x96bfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:80: resource 2 [mem 0xcf700000-0xd66fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:81: resource 0 [io  size 0x3000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:81: resource 1 [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:81: resource 2 [mem 0xcf700000-0xcfcfffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:82: resource 1 [mem 0x8fc00000-0x8fcfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:83: resource 0 [io  size 0x1000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:83: resource 1 [mem size 0x00200000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:83: resource 2 [mem 0xcf700000-0xcf8fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:84: resource 0 [io  size 0x1000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:84: resource 1 [mem size 0x00200000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:84: resource 2 [mem 0xcf900000-0xcfafffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:85: resource 0 [io  size 0x1000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:85: resource 1 [mem size 0x00200000]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:85: resource 2 [mem 0xcfb00000-0xcfcfffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:7f: resource 1 [mem 0x8fa00000-0x8fafffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:b9: resource 0 [io  0xb000-0xcfff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:b9: resource 1 [mem 0x96c00000-0x9dbfffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:b9: resource 2 [mem 0xd6700000-0xdd6fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:04: resource 2 [mem 0xc0400000-0xc16fffff 64bit pref]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci_bus 0000:05: resource 1 [mem 0x81000000-0x814fffff]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: disabling ATS
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.1: D0 power state depends on 0000:03:00.0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: CLS mismatch (256 != 128), using 64 bytes
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: No ATSR found
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: No SATC found
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: dmar0: Using Queued invalidation
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: dmar1: Using Queued invalidation
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Trying to unpack rootfs image as initramfs...
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:02.0: Adding to iommu group 0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:00.0: Adding to iommu group 1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.1: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:01.2: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:12.0: Adding to iommu group 3
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.0: Adding to iommu group 4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:14.2: Adding to iommu group 4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:16.0: Adding to iommu group 5
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1b.0: Adding to iommu group 6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1c.0: Adding to iommu group 7
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1e.0: Adding to iommu group 8
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.0: Adding to iommu group 9
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.4: Adding to iommu group 9
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:00:1f.5: Adding to iommu group 9
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:01:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:02:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:03:00.1: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:06:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:01.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:02.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:07:04.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:08:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:09:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7c:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:01.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:02.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7d:04.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7e:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:80:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:01.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:02.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:03.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:81:04.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:82:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:7f:00.0: Adding to iommu group 2
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.0: Adding to iommu group 10
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.1: Adding to iommu group 10
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.2: Adding to iommu group 10
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:04:00.3: Adding to iommu group 10
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pci 0000:05:00.0: Adding to iommu group 11
+Oct 21 09:08:53 ncz-alioth-3184 kernel: DMAR: Intel(R) Virtualization Technology for Directed I/O
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: software IO TLB: mapped [mem 0x000000006203c000-0x000000006603c000] (64MB)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: platform rtc_cmos: registered fallback platform RTC device
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Initialise system trusted keyrings
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Key type blacklist registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: workingset: timestamp_bits=36 (anon: 31) max_order=22 bucket_order=0 (anon: 0)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: fuse: init (API version 7.46)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: integrity: Platform Keyring initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: integrity: Machine keyring initialized
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Key type asymmetric registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Asymmetric key parser 'x509' registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: io scheduler mq-deadline registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ledtrig-cpu: registered to indicate activity on CPUs
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:07:01.0: pciehp: Slot #1 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:07:04.0: pciehp: Slot #4 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:7d:01.0: pciehp: Slot #1 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:7d:04.0: pciehp: Slot #4 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:81:01.0: pciehp: Slot #1 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:81:02.0: pciehp: Slot #2 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: pcieport 0000:81:03.0: pciehp: Slot #3 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl+ IbPresDis- LLActRep+
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: i8042: PNP: No PS/2 controller found.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: mousedev: PS/2 mouse device common for all mice
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rtc_cmos rtc_cmos: RTC can wake from S4
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rtc_cmos rtc_cmos: registered as rtc0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rtc_cmos rtc_cmos: setting system clock to 2026-10-21T13:08:52 UTC (1792588132)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: rtc_cmos rtc_cmos: alarms up to one month, y3k, 114 bytes nvram
+Oct 21 09:08:53 ncz-alioth-3184 kernel: intel_pstate: Intel P-state driver initializing
+Oct 21 09:08:53 ncz-alioth-3184 kernel: intel_pstate: Disabling energy efficiency optimization
+Oct 21 09:08:53 ncz-alioth-3184 kernel: intel_pstate: HWP enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Relocating firmware framebuffer to offset 0x0000000000600000[d] within [mem 0xb0000000-0xbfffffff flags 0x14220c]
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efifb: probing for efifb
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efifb: framebuffer at 0xb0600000, using 31360k, total 31360k
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efifb: mode is 3584x2240x32, linelength=14336, pages=1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efifb: scrolling: redraw
+Oct 21 09:08:53 ncz-alioth-3184 kernel: efifb: Truecolor: size=8:8:8:8, shift=24:16:8:0
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Console: switching to colour frame buffer device 224x70
+Oct 21 09:08:53 ncz-alioth-3184 kernel: fb0: EFI VGA frame buffer device
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_INET6 protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Segment Routing with IPv6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RPL Segment Routing with IPv6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: In-situ OAM (IOAM) with IPv6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: mip6: Mobile IPv6
+Oct 21 09:08:53 ncz-alioth-3184 kernel: NET: Registered PF_PACKET protocol family
+Oct 21 09:08:53 ncz-alioth-3184 kernel: mpls_gso: MPLS GSO support
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ENERGY_PERF_BIAS: Set to 'normal', was 'performance'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: microcode: Current revision: 0x000000fa
+Oct 21 09:08:53 ncz-alioth-3184 kernel: IPI shorthand broadcast: enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: sched_clock: Marking stable (254064475, 3104425)->(281625881, -24456981)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: registered taskstats version 1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Loading compiled-in X.509 certificates
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Loaded X.509 cert 'Build time autogenerated kernel key: 6c4a0ca5136b3135ef7d69ea940bc50014050afa'
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Demotion targets for Node 0: null
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Key type .fscrypt registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Key type fscrypt-provisioning registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Key type encrypted registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: AppArmor: AppArmor sha256 policy hashing enabled
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ima: No TPM chip found, activating TPM-bypass!
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ima: Allocated hash algorithm: sha256
+Oct 21 09:08:53 ncz-alioth-3184 kernel: ima: No architecture policies found
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: Initialising EVM extended attributes:
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.selinux
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.SMACK64 (disabled)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.SMACK64EXEC (disabled)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.SMACK64TRANSMUTE (disabled)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.SMACK64MMAP (disabled)
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.apparmor
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.ima
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: security.capability
+Oct 21 09:08:53 ncz-alioth-3184 kernel: evm: HMAC attrs: 0x1
+Oct 21 09:08:53 ncz-alioth-3184 kernel: integrity: Reading UEFI Secure Boot Certs is not supported on T2 Macs.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Freeing initrd memory: 26464K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: RAS: Correctable Errors collector initialized.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clk: Disabling unused clocks
+Oct 21 09:08:53 ncz-alioth-3184 kernel: PM: genpd: Disabling unused power domains
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Freeing unused decrypted memory: 2028K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Freeing unused kernel image (initmem) memory: 4664K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Write protecting the kernel read-only data: 32768k
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Freeing unused kernel image (text/rodata gap) memory: 288K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Freeing unused kernel image (rodata/data gap) memory: 712K
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/mm: Checked W+X mappings: passed, no W+X pages found.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/mm: Checking user space page tables
+Oct 21 09:08:53 ncz-alioth-3184 kernel: x86/mm: Checked W+X mappings: passed, no W+X pages found.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Run /init as init process
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   with arguments:
+Oct 21 09:08:53 ncz-alioth-3184 kernel:     /init
+Oct 21 09:08:53 ncz-alioth-3184 kernel:   with environment:
+Oct 21 09:08:53 ncz-alioth-3184 kernel:     HOME=/
+Oct 21 09:08:53 ncz-alioth-3184 kernel:     TERM=linux
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Inserted module 'autofs4'
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Successfully made /usr/ read-only.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: systemd 262-1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +LIBARCHIVE)
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Detected architecture x86-64.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Running in initrd.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Hostname set to <ncz-alioth-3184>.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: bpf-restrict-fs: LSM BPF program attached
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Queued start job for default target initrd.target.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Expecting device dev-disk-by\x2dpartuuid-b7fac9ad\x2d4b4f\x2d4bb3\x2d8418\x2d8002528df526.device - /dev/disk/by-partuuid/b7fac9ad-4b4f-4bb3-8418-8002528df526...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Expecting device dev-disk-by\x2duuid-1FD3\x2d7C8B.device - /dev/disk/by-uuid/1FD3-7C8B...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target initrd-usr-fs.target - Initrd /usr File System.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target paths.target - Path Units.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target slices.target - Slice Units.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target swap.target - Swaps.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target timers.target - Timer Units.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Listening on systemd-udevd-varlink.socket - udev Varlink Socket.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target sockets.target - Socket Units.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting dracut-cmdline-ask.service - dracut ask for additional cmdline parameters...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: systemd-battery-check.service - Early Battery Level Check skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/class/power_supply
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting systemd-journald.service - Journal Service...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Asymmetric key parser 'pkcs8' registered
+Oct 21 09:08:53 ncz-alioth-3184 kernel: i2c_dev: i2c /dev entries driver
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished dracut-cmdline-ask.service - dracut ask for additional cmdline parameters.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting dracut-cmdline.service - dracut cmdline hook...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev...
+Oct 21 09:08:53 ncz-alioth-3184 systemd-journald[217]: Collecting audit messages is disabled.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: zram: Added device: zram0
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target local-fs-pre.target - Preparation for Local File Systems.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Reached target local-fs.target - Local File Systems.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished systemd-sysctl.service - Apply Kernel Variables.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Finished dracut-cmdline.service - dracut cmdline hook.
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Starting dracut-pre-udev.service - dracut pre-udev hook...
+Oct 21 09:08:53 ncz-alioth-3184 kernel: tsc: Refined TSC clocksource calibration: 2591.999 MHz
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x255cb5c6a11, max_idle_ns: 440795249002 ns
+Oct 21 09:08:53 ncz-alioth-3184 kernel: clocksource: Switched to clocksource tsc
+Oct 21 09:08:53 ncz-alioth-3184 kernel: xor: automatically using best checksumming function   avx       
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: using avx2x2 recovery algorithm
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: avx2x1   gen() 38732 MB/s
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: avx2x2   gen() 47090 MB/s
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: avx2x4   gen() 43187 MB/s
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: using algorithm avx2x2 gen() 47090 MB/s
+Oct 21 09:08:53 ncz-alioth-3184 kernel: raid6: .... xor() 27116 MB/s, rmw enabled
+Oct 21 09:08:53 ncz-alioth-3184 systemd[1]: Started systemd-journald.service - Journal Service.
+Oct 21 09:08:53 ncz-alioth-3184 kernel: Btrfs loaded, zoned=yes, fsverity=yes
+Oct 21 09:08:54 ncz-alioth-3184 kernel: intel-lpss 0000:00:1e.0: enabling device (0000 -> 0002)
+Oct 21 09:08:54 ncz-alioth-3184 kernel: Key type psk registered
+Oct 21 09:08:54 ncz-alioth-3184 kernel: idma64 idma64.0: Found Intel integrated DMA 64-bit
+Oct 21 09:08:54 ncz-alioth-3184 kernel: ACPI: bus type USB registered
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usbcore: registered new interface driver usbfs
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usbcore: registered new interface driver hub
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usbcore: registered new device driver usb
+Oct 21 09:08:54 ncz-alioth-3184 kernel: dw-apb-uart.0: ttyS0 MMIO32:0x0000004000000000 (irq = 20, base_baud = 7500000) is a 16550A
+Oct 21 09:08:54 ncz-alioth-3184 kernel: serial serial0: tty port ttyS0 registered
+Oct 21 09:08:54 ncz-alioth-3184 kernel: nvme nvme0: pci function 0000:04:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: nvme nvme0: passthrough uses implicit buffer lengths
+Oct 21 09:08:54 ncz-alioth-3184 kernel: nvme nvme0: 1/0/0 default/read/poll queues
+Oct 21 09:08:54 ncz-alioth-3184 kernel: ACPI: bus type thunderbolt registered
+Oct 21 09:08:54 ncz-alioth-3184 kernel: thunderbolt 0000:08:00.0: device links to tunneled native ports are missing!
+Oct 21 09:08:54 ncz-alioth-3184 kernel: thunderbolt 0000:7e:00.0: device links to tunneled native ports are missing!
+Oct 21 09:08:54 ncz-alioth-3184 kernel: thunderbolt 1-1: new device found, vendor=0x1b device=0xe
+Oct 21 09:08:54 ncz-alioth-3184 kernel: thunderbolt 1-1: Kensington Computer Products Group SD5768T EQ Thunderbolt 4 Dock with Thunderbolt Share
+Oct 21 09:08:54 ncz-alioth-3184 kernel:  nvme0n1: p1 p2 p3
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: new USB bus registered, assigned bus number 1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: hcc params 0x200077c1 hci version 0x110 quirks 0x0000000000009810
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: new USB bus registered, assigned bus number 2
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:00:14.0: Host supports USB 3.1 Enhanced SuperSpeed
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb1: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb1: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb1: SerialNumber: 0000:00:14.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 1-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 1-0:1.0: 16 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb2: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb2: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb2: SerialNumber: 0000:00:14.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 2-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 2-0:1.0: 10 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: new USB bus registered, assigned bus number 3
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: hcc params 0x200077c1 hci version 0x110 quirks 0x0000000200009810
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: new USB bus registered, assigned bus number 4
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:09:00.0: Host supports USB 3.1 Enhanced SuperSpeed
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb3: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb3: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb3: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb3: SerialNumber: 0000:09:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 3-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 3-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb4: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb4: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb4: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb4: SerialNumber: 0000:09:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 4-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 4-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: new USB bus registered, assigned bus number 5
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: hcc params 0x20007fc1 hci version 0x110 quirks 0x0000000000009810
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: new USB bus registered, assigned bus number 6
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:82:00.0: Host supports USB 3.1 Enhanced SuperSpeed
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb5: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb5: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb5: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb5: SerialNumber: 0000:82:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 5-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 5-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb6: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb6: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb6: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb6: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb6: SerialNumber: 0000:82:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 6-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 6-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: new USB bus registered, assigned bus number 7
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: hcc params 0x200077c1 hci version 0x110 quirks 0x0000000200009810
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: new USB bus registered, assigned bus number 8
+Oct 21 09:08:54 ncz-alioth-3184 kernel: xhci_hcd 0000:7f:00.0: Host supports USB 3.1 Enhanced SuperSpeed
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb7: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb7: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb7: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb7: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb7: SerialNumber: 0000:7f:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 7-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 7-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb8: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.03
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb8: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb8: Product: xHCI Host Controller
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb8: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi xhci-hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb usb8: SerialNumber: 0000:7f:00.0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 8-0:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 8-0:1.0: 2 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1: new high-speed USB device number 2 using xhci_hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1: New USB device found, idVendor=067b, idProduct=2586, bcdDevice= 0.00
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1: New USB device strings: Mfr=1, Product=3, SerialNumber=0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1: Product: USB 2.0 Hub            
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1: Manufacturer: USB Device  
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 5-1:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 5-1:1.0: 4 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS: device fsid 22ad931b-12fa-4505-892d-52e613cd5267 devid 1 transid 7349 /dev/nvme0n1p3 (259:3) scanned by mount (419)
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS info (device nvme0n1p3): first mount of filesystem 22ad931b-12fa-4505-892d-52e613cd5267
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS info (device nvme0n1p3): using crc32c checksum algorithm
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS info (device nvme0n1p3): enabling ssd optimizations
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS info (device nvme0n1p3): turning on async discard
+Oct 21 09:08:54 ncz-alioth-3184 kernel: BTRFS info (device nvme0n1p3): enabling free space tree
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 6-1: new SuperSpeed Plus Gen 2x1 USB device number 2 using xhci_hcd
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 6-1: New USB device found, idVendor=8087, idProduct=0b40, bcdDevice=12.34
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 6-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 6-1: Product: USB3.0 Hub
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 6-1: Manufacturer: Intel Corporation.
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 6-1:1.0: USB hub found
+Oct 21 09:08:54 ncz-alioth-3184 kernel: hub 6-1:1.0: 4 ports detected
+Oct 21 09:08:54 ncz-alioth-3184 kernel: usb 5-1.1: new full-speed USB device number 3 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 systemd-journald[217]: Received SIGTERM from PID 1 (systemd).
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.1: New USB device found, idVendor=047d, idProduct=816b, bcdDevice=17.46
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.1: Product: SD5768T with Thunderbolt share
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.1: Manufacturer: Kensington
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.1: SerialNumber: 11AD1D0A77C340102B180B00
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.2: new high-speed USB device number 4 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.2: New USB device found, idVendor=0bda, idProduct=48f0, bcdDevice= 0.06
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.2: New USB device strings: Mfr=3, Product=1, SerialNumber=0
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.2: Product: USB Audio
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.2: Manufacturer: Generic
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: systemd 262-1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +LIBARCHIVE)
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Detected architecture x86-64.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: new SuperSpeed USB device number 3 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: New USB device found, idVendor=0bda, idProduct=8156, bcdDevice=31.04
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: Int endpoint with wBytesPerInterval of 8 in config 2 interface 0 altsetting 0 ep 0x83: setting to 16
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: Int endpoint with wBytesPerInterval of 8 in config 3 interface 0 altsetting 0 ep 0x83: setting to 16
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: New USB device strings: Mfr=1, Product=2, SerialNumber=6
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: Product: USB 10/100/1G/2.5G LAN
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: Manufacturer: Realtek
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.1: SerialNumber: 4013000001
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: new high-speed USB device number 5 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: bpf-restrict-fs: LSM BPF program attached
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: New USB device found, idVendor=2109, idProduct=2822, bcdDevice= 7.13
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: Product: USB2.0 Hub             
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: Manufacturer: VIA Labs, Inc.         
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4: SerialNumber: 000000001
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 5-1.4:1.0: USB hub found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 5-1.4:1.0: 4 ports detected
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: new SuperSpeed Plus Gen 2x1 USB device number 4 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: New USB device found, idVendor=2109, idProduct=0822, bcdDevice= 7.13
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: Product: USB3.1 Hub             
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: Manufacturer: VIA Labs, Inc.         
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4: SerialNumber: 000000001
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 6-1.4:1.0: USB hub found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 6-1.4:1.0: 4 ports detected
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: initrd-switch-root.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Stopped initrd-switch-root.service - Switch Root.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Created slice machine.slice - Virtual Machine and Container Slice.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Created slice system-systemd\x2dfsck.slice - Slice /system/systemd-fsck.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Created slice system-systemd\x2dzram\x2dsetup.slice - Slice /system/systemd-zram-setup.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Created slice user.slice - User and Session Slice.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Expecting device dev-disk-by\x2duuid-1FD3\x2d7C8B.device - /dev/disk/by-uuid/1FD3-7C8B...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Expecting device dev-zram0.device - /dev/zram0...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Reached target imports.target - Image Downloads.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Stopped target initrd-switch-root.target - Switch Root.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Stopped target initrd-fs.target - Initrd File Systems.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Stopped target initrd-root-fs.target - Initrd Root File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Reached target paths.target - Path Units.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Reached target remote-fs.target - Remote File Systems.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Reached target slices.target - Slice Units.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-coredump.socket - Process Core Dump Socket.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-factory-reset.socket - Factory Reset Management.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-hostnamed.socket - Hostname Service Socket.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-mute-console.socket - Console Output Muting Service Socket.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-storage-block.socket - Simple Block Device Backed Storage Provider.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-storage-fs.socket - Simple File System Backed Storage Provider.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-sysinstall.socket - System Install Tool.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-sysupdate.socket - System Updates.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Listening on systemd-udevd-varlink.socket - udev Varlink Socket.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting proc-sys-fs-binfmt_misc.mount - Arbitrary Executable File Formats File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@configfs.service - Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting modprobe@dm_mod.service - Load Kernel Module dm_mod...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@fuse.service - Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounting sys-fs-fuse-connections.mount - FUSE Control File System...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting modprobe@loop.service - Load Kernel Module loop...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting modprobe@tun.service - Load Kernel Module tun...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: systemd-fsck-root.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Stopped systemd-fsck-root.service - File System Check on Root Device.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: pstore: Using crash dump compression: deflate
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+Oct 21 09:08:56 ncz-alioth-3184 kernel: pstore: Registered efi_pstore as persistent store backend
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-journald.service - Journal Service...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+Oct 21 09:08:56 ncz-alioth-3184 kernel: tun: Universal TUN/TAP device driver, 1.6
+Oct 21 09:08:56 ncz-alioth-3184 kernel: device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: device-mapper: uevent: version 1.0.3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+Oct 21 09:08:56 ncz-alioth-3184 kernel: loop: module loaded
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted dev-hugepages.mount - Huge Pages File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted proc-sys-fs-binfmt_misc.mount - Arbitrary Executable File Formats File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@dm_mod.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished modprobe@dm_mod.service - Load Kernel Module dm_mod.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@loop.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished modprobe@loop.service - Load Kernel Module loop.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: modprobe@tun.service: Deactivated successfully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished modprobe@tun.service - Load Kernel Module tun.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished systemd-udev-load-credentials.service - Load udev Rules from Credentials.
+Oct 21 09:08:56 ncz-alioth-3184 systemd-journald[509]: Collecting audit messages is disabled.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished systemd-sysctl.service - Apply Kernel Variables.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+Oct 21 09:08:56 ncz-alioth-3184 systemd[1]: Started systemd-journald.service - Journal Service.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: bus type drm_connector registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Unsupported value for CONFIG_DRM_PANIC_SCREEN ('qr_code'), falling back to 'user'...
+Oct 21 09:08:56 ncz-alioth-3184 systemd-journald[509]: Received client request to flush runtime journal.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new device driver r8152-cfgselector
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hid: raw HID events driver (C) Jiri Kosina
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver usbhid
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbhid: USB HID core driver
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Generic USB Audio as /devices/pci0000:00/0000:00:01.2/0000:7c:00.0/0000:7d:01.0/0000:80:00.0/0000:81:00.0/0000:82:00.0/usb5/5-1/5-1.2/5-1.2:1.0/0003:0BDA:48F0.0001/input/input0
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hid-generic 0003:0BDA:48F0.0001: input,hidraw0: USB HID v1.11 Device [Generic USB Audio] on usb-0000:82:00.0-1.2/input0
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: new high-speed USB device number 6 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_dma: module is from the staging directory, the quality is unknown, you have been warned.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: intel_pch_thermal 0000:00:12.0: can't derive routing for PCI INT A
+Oct 21 09:08:56 ncz-alioth-3184 kernel: intel_pch_thermal 0000:00:12.0: PCI INT A: not connected
+Oct 21 09:08:56 ncz-alioth-3184 kernel: zram0: detected capacity change from 0 to 16267264
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_dma: module initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Lid Switch as /devices/platform/PNP0C0D:00/input/input1
+Oct 21 09:08:56 ncz-alioth-3184 kernel: intel-lpss INT34BA:00: error -EINVAL: IRQ index 0 not found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: intel-lpss INT34BA:00: probe with driver intel-lpss failed with error -22
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: button: Lid Switch [LID0]
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_core: module is from the staging directory, the quality is unknown, you have been warned.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: i801_smbus 0000:00:1f.4: enabling device (0000 -> 0003)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: i801_smbus 0000:00:1f.4: SPD Write Disable is set
+Oct 21 09:08:56 ncz-alioth-3184 kernel: i801_smbus 0000:00:1f.4: SMBus using PCI interrupt
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_core: device initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_core: module initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_vhci: module is from the staging directory, the quality is unknown, you have been warned.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: mei_me 0000:00:16.0: enabling device (0000 -> 0002)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: acpi-tad ACPI000E:00: Missing _PRW
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: AC: AC Adapter [ADP1] (on-line)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Power Button as /devices/platform/PNP0C0C:00/input/input2
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: button: Power Button [PWRB]
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Sleep Button as /devices/platform/PNP0C0E:00/input/input3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: button: Sleep Button [SLPB]
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Power Button as /devices/platform/LNXPWRBN:00/input/input4
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: button: Power Button [PWRF]
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_vhci t2bce_vhci: BCE VHCI Host Controller
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_vhci t2bce_vhci: new USB bus registered, assigned bus number 9
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb usb9: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.03
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb usb9: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb usb9: Product: BCE VHCI Host Controller
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb usb9: Manufacturer: Linux 7.3.0-t2-ncz-rxbidi t2bce_vhci
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb usb9: SerialNumber: t2bce_vhci
+Oct 21 09:08:56 ncz-alioth-3184 kernel: acpi-tad ACPI000E:00: registered as rtc1
+Oct 21 09:08:56 ncz-alioth-3184 kernel: acpi ACPI0001:00: SBS HC: offset = 0x20, query_bit = 0x10
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 9-0:1.0: USB hub found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 9-0:1.0: 13 ports detected
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_vhci: device initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_vhci: module initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Adding 8133628k swap on /dev/zram0.  Priority:100 extents:1 across:8133628k SSDsc
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: New USB device found, idVendor=2109, idProduct=2817, bcdDevice=90.13
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: Product: USB2.0 Hub             
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: Manufacturer: VIA Labs, Inc.         
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 5-1.4.4: SerialNumber: 000000000
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: PC Speaker as /devices/platform/pcspkr/input/input5
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_audio: module is from the staging directory, the quality is unknown, you have been warned.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 5-1.4.4:1.0: USB hub found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 5-1.4.4:1.0: 4 ports detected
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_audio 0000:04:00.3: enabling device (0000 -> 0002)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: r8152-cfgselector 6-1.1: reset SuperSpeed USB device number 3 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: Apple T2 Audio Codec Output as /devices/pci0000:00/0000:00:1b.0/0000:04:00.3/t2bce_audio/t2bce_audio/card0/input6
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_audio: device initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: t2bce_audio: module initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: RAPL PMU: API unit is 2^-32 Joules, 4 fixed counters, 655360 ms ovfl timer
+Oct 21 09:08:56 ncz-alioth-3184 kernel: RAPL PMU: hw unit of domain pp0-core 2^-14 Joules
+Oct 21 09:08:56 ncz-alioth-3184 kernel: RAPL PMU: hw unit of domain package 2^-14 Joules
+Oct 21 09:08:56 ncz-alioth-3184 kernel: RAPL PMU: hw unit of domain dram 2^-14 Joules
+Oct 21 09:08:56 ncz-alioth-3184 kernel: RAPL PMU: hw unit of domain pp1-gpu 2^-14 Joules
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: Core ver 2.22
+Oct 21 09:08:56 ncz-alioth-3184 kernel: NET: Registered PF_BLUETOOTH protocol family
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI device and connection manager initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI socket layer initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: L2CAP socket layer initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: SCO socket layer initialized
+Oct 21 09:08:56 ncz-alioth-3184 kernel: snd_hda_intel 0000:03:00.1: enabling device (0000 -> 0002)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: snd_hda_intel 0000:03:00.1: Handle vga_switcheroo audio client
+Oct 21 09:08:56 ncz-alioth-3184 kernel: snd_hda_intel 0000:03:00.1: Force to non-snoop mode
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver r8152
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: new SuperSpeed USB device number 5 using xhci_hcd
+Oct 21 09:08:56 ncz-alioth-3184 kernel: iTCO_wdt iTCO_wdt: unable to reset NO_REBOOT flag, device disabled by hardware/BIOS
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cfg80211: Loading compiled-in X.509 certificates for regulatory database
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cfg80211: loaded regulatory.db is malformed or signature is missing/invalid
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver cdc_ether
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input7
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input8
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input9
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input10
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=10 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input11
+Oct 21 09:08:56 ncz-alioth-3184 kernel: input: HDA ATI HDMI HDMI/DP,pcm=11 as /devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:00.0/0000:03:00.1/sound/card1/input12
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver cdc_ncm
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver cdc_wdm
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver cdc_mbim
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: New USB device found, idVendor=2109, idProduct=0817, bcdDevice=90.13
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: new high-speed USB device number 2 using t2bce_core
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: Product: USB3.0 Hub             
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: Manufacturer: VIA Labs, Inc.         
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 6-1.4.4: SerialNumber: 000000000
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 6-1.4.4:1.0: USB hub found
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hub 6-1.4.4:1.0: 4 ports detected
+Oct 21 09:08:56 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: renamed from eth0
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART driver ver 2.3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol H4 registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol BCSP registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol LL registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol ATH3K registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol Three-wire (H5) registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol Intel registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol Broadcom registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol QCA registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol AG6XX registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: Bluetooth: HCI UART protocol Marvell registered
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usbcore: registered new interface driver brcmfmac
+Oct 21 09:08:56 ncz-alioth-3184 kernel: brcmfmac 0000:05:00.0: enabling device (0000 -> 0002)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hci_uart_bcm serial0-0: Unexpected ACPI gpio_int_idx: -1
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hci_uart_bcm serial0-0: Unexpected number of ACPI GPIOs: 0
+Oct 21 09:08:56 ncz-alioth-3184 kernel: hci_uart_bcm serial0-0: No reset resource, using default baud rate
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: New USB device found, idVendor=05ac, idProduct=8233, bcdDevice= 2.01
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: Product: Apple T2 Controller
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: Manufacturer: Apple Inc.
+Oct 21 09:08:56 ncz-alioth-3184 kernel: usb 9-1: SerialNumber: 0000000000000000
+Oct 21 09:08:56 ncz-alioth-3184 kernel: ACPI: Smart Battery System [SBS0]: Battery Slot [BAT0] (battery present)
+Oct 21 09:08:56 ncz-alioth-3184 kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac4364b3-pcie for chip BCM4364/4
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cdc_ncm 9-1:1.0: MAC-Address: ac:de:48:00:11:22
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cdc_ncm 9-1:1.0: setting rx_max = 16384
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cdc_ncm 9-1:1.0: setting tx_max = 16384
+Oct 21 09:08:56 ncz-alioth-3184 kernel: cdc_ncm 9-1:1.0 eth0: register 'cdc_ncm' at usb-t2bce_vhci-1, CDC NCM (NO ZLP), ac:de:48:00:11:22
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: new high-speed USB device number 3 using t2bce_core
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: New USB device found, idVendor=05ac, idProduct=8514, bcdDevice= 2.01
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: Product: FaceTime HD Camera (Built-in)
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: Manufacturer: Apple Inc.
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-2: SerialNumber: CC29351003JHNW147
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: failed to write update baudrate (-16)
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: Failed to set baudrate
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: new high-speed USB device number 4 using t2bce_core
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: new SuperSpeed USB device number 6 using xhci_hcd
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: chip id 150
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: features 0x07
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM4364B3 Trinidad Olympic GEN (MFG)
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM4364B3 (001.016.050) build 0082
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: firmware Patch file not found, tried:
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: 'brcm/BCM4364B3.hcd'
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: BCM: 'brcm/BCM.hcd'
+Oct 21 09:08:57 ncz-alioth-3184 kernel: Bluetooth: hci0: HCI Read Transmit Power Level command is advertised, but not supported.
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: New USB device found, idVendor=05e3, idProduct=0764, bcdDevice=29.59
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: New USB device strings: Mfr=3, Product=4, SerialNumber=2
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: Product: USB Storage
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: Manufacturer: Generic
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.2: SerialNumber: 000000002959
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="cam" pid=772 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=765 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=769 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=764 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=767 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=763 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=761 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.370:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="busybox" pid=771 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.374:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="ch-checkns" pid=773 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: audit: type=1400 audit(1792588137.374:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=770 comm="apparmor_parser"
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: New USB device found, idVendor=05ac, idProduct=8262, bcdDevice= 2.01
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: Product: Ambient Light Sensor
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: Manufacturer: Apple Inc.
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-3: SerialNumber: 000000000000
+Oct 21 09:08:57 ncz-alioth-3184 kernel: hid-generic 0003:05AC:8262.0002: hiddev0,hidraw1: USB HID v1.01 Device [Apple Inc. Ambient Light Sensor] on usb-t2bce_vhci-3/input0
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: new SuperSpeed USB device number 7 using xhci_hcd
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: New USB device found, idVendor=0bda, idProduct=8153, bcdDevice=31.00
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: Int endpoint with wBytesPerInterval of 8 in config 2 interface 0 altsetting 0 ep 0x83: setting to 16
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: New USB device strings: Mfr=1, Product=2, SerialNumber=6
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: Product: USB 10/100/1000 LAN
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: Manufacturer: Realtek
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 6-1.4.4.3: SerialNumber: 0013000001
+Oct 21 09:08:57 ncz-alioth-3184 kernel: r8152-cfgselector 6-1.4.4.3: reset SuperSpeed USB device number 7 using xhci_hcd
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: new high-speed USB device number 5 using t2bce_core
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: New USB device found, idVendor=05ac, idProduct=8103, bcdDevice= 2.14
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: Product: Headset
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: Manufacturer: Apple
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-4: SerialNumber: 000000000000
+Oct 21 09:08:57 ncz-alioth-3184 kernel: input: Apple Headset as /devices/pci0000:00/0000:00:1b.0/0000:04:00.1/t2bce_core/t2bce_core/t2bce_vhci/usb9/9-4/9-4:1.0/0003:05AC:8103.0003/input/input13
+Oct 21 09:08:57 ncz-alioth-3184 kernel: hid-generic 0003:05AC:8103.0003: input,hidraw2: USB HID v1.01 Device [Apple Headset] on usb-t2bce_vhci-4/input0
+Oct 21 09:08:57 ncz-alioth-3184 kernel: usb 9-5: new high-speed USB device number 6 using t2bce_core
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-5: New USB device found, idVendor=05ac, idProduct=0340, bcdDevice= 2.75
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-5: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-5: Product: Apple Internal Keyboard / Trackpad
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-5: Manufacturer: Apple Inc.
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-5: SerialNumber: FM79396051DHYYKAB+WNT
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: new high-speed USB device number 7 using t2bce_core
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: New USB device found, idVendor=05ac, idProduct=8302, bcdDevice= 2.01
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: Product: Touch Bar Display
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: Manufacturer: Apple Inc.
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-6: SerialNumber: 0000000000000000
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: new high-speed USB device number 8 using t2bce_core
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: New USB device found, idVendor=05ac, idProduct=8102, bcdDevice= 2.01
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: Product: Touch Bar Backlight
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: Manufacturer: Apple Inc.
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-7: SerialNumber: 0000000000000000
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-8: new high-speed USB device number 9 using t2bce_core
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-8: New USB device found, idVendor=05ac, idProduct=8104, bcdDevice= 2.14
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-8: New USB device strings: Mfr=1, Product=0, SerialNumber=2
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-8: Manufacturer: Apple
+Oct 21 09:08:58 ncz-alioth-3184 kernel: usb 9-8: SerialNumber: 000000000000
+Oct 21 09:08:58 ncz-alioth-3184 kernel: hid-generic 0003:05AC:8104.000C: hiddev1,hidraw3: USB HID v1.01 Device [Apple] on usb-t2bce_vhci-8/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: usbcore: registered new device driver apple-mfi-fastcharge
+Oct 21 09:09:00 ncz-alioth-3184 kernel: SCSI subsystem initialized
+Oct 21 09:09:00 ncz-alioth-3184 kernel: mc: Linux media interface: v0.10
+Oct 21 09:09:00 ncz-alioth-3184 kernel: usb-storage 6-1.4.4.2:1.0: USB Mass Storage device detected
+Oct 21 09:09:00 ncz-alioth-3184 kernel: apple 0003:05AC:0340.0004: hiddev0,hidraw1: USB HID v1.01 Device [Apple Inc. Apple Internal Keyboard / Trackpad] on usb-t2bce_vhci-5/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: scsi host0: usb-storage 6-1.4.4.2:1.0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: input: Apple Inc. Apple Internal Keyboard / Trackpad as /devices/pci0000:00/0000:00:1b.0/0000:04:00.1/t2bce_core/t2bce_core/t2bce_vhci/usb9/9-5/9-5:1.1/0003:05AC:0340.0005/input/input14
+Oct 21 09:09:00 ncz-alioth-3184 kernel: hid-sensor-hub 0003:05AC:8262.0002: hiddev2,hidraw4: USB HID v1.01 Device [Apple Inc. Ambient Light Sensor] on usb-t2bce_vhci-3/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: usbcore: registered new interface driver usb-storage
+Oct 21 09:09:00 ncz-alioth-3184 kernel: hid-sensor-hub 0003:05AC:8104.000C: hiddev1,hidraw3: USB HID v1.01 Device [Apple] on usb-t2bce_vhci-8/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: usbcore: registered new interface driver uas
+Oct 21 09:09:00 ncz-alioth-3184 kernel: hid-appletb-bl 0003:05AC:8102.000A: : USB HID v1.01 Device [Apple Inc. Touch Bar Backlight] on usb-t2bce_vhci-7/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: amdgpu: Virtual CRAT table created for CPU
+Oct 21 09:09:00 ncz-alioth-3184 kernel: amdgpu: Topology: Add CPU node
+Oct 21 09:09:00 ncz-alioth-3184 kernel: cdc_ncm 9-1:1.0 enxacde48001122: renamed from eth0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: r8152 6-1.4.4.3:1.0 enx6c6e07051ba2: renamed from eth1
+Oct 21 09:09:00 ncz-alioth-3184 kernel: intel_pmc_core intel_pmc_core.0:  initialized
+Oct 21 09:09:00 ncz-alioth-3184 kernel: brcmfmac: brcmf_c_process_txcap_blob: TxCap blob found, loading
+Oct 21 09:09:00 ncz-alioth-3184 kernel: videodev: Linux video capture interface: v2.00
+Oct 21 09:09:00 ncz-alioth-3184 kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM4364/4 wl0: Jul 10 2023 12:53:18 version 9.30.503.0.32.5.92 FWID 01-c06f991b
+Oct 21 09:09:00 ncz-alioth-3184 kernel: intel_rapl_common: Found RAPL domain package
+Oct 21 09:09:00 ncz-alioth-3184 kernel: intel_rapl_common: Found RAPL domain core
+Oct 21 09:09:00 ncz-alioth-3184 kernel: intel_rapl_common: Found RAPL domain uncore
+Oct 21 09:09:00 ncz-alioth-3184 kernel: intel_rapl_common: Found RAPL domain dram
+Oct 21 09:09:00 ncz-alioth-3184 kernel: uvcvideo 9-2:1.0: Found UVC 1.50 device FaceTime HD Camera (Built-in) (05ac:8514)
+Oct 21 09:09:00 ncz-alioth-3184 kernel: input: Apple Inc. Touch Bar Display as /devices/pci0000:00/0000:00:1b.0/0000:04:00.1/t2bce_core/t2bce_core/t2bce_vhci/usb9/9-6/9-6:1.0/0003:05AC:8302.0009/input/input15
+Oct 21 09:09:00 ncz-alioth-3184 kernel: usbcore: registered new interface driver uvcvideo
+Oct 21 09:09:00 ncz-alioth-3184 kernel: NOTICE: Automounting of tracing to debugfs is deprecated and will be removed in 2030
+Oct 21 09:09:00 ncz-alioth-3184 kernel: apple 0003:05AC:0340.0005: input,hidraw5: USB HID v1.01 Keyboard [Apple Inc. Apple Internal Keyboard / Trackpad] on usb-t2bce_vhci-5/input1
+Oct 21 09:09:00 ncz-alioth-3184 kernel: apple 0003:05AC:0340.0007: hiddev3,hidraw6: USB HID v1.01 Device [Apple Inc. Apple Internal Keyboard / Trackpad] on usb-t2bce_vhci-5/input3
+Oct 21 09:09:00 ncz-alioth-3184 kernel: apple 0003:05AC:0340.0008: hiddev4,hidraw7: USB HID v1.01 Device [Apple Inc. Apple Internal Keyboard / Trackpad] on usb-t2bce_vhci-5/input4
+Oct 21 09:09:00 ncz-alioth-3184 kernel: apple 0003:05AC:8102.000B: hiddev5,hidraw8: USB HID v1.01 Device [Apple Inc. Touch Bar Backlight] on usb-t2bce_vhci-7/input1
+Oct 21 09:09:00 ncz-alioth-3184 kernel: Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+Oct 21 09:09:00 ncz-alioth-3184 kernel: Bluetooth: BNEP filters: protocol multicast
+Oct 21 09:09:00 ncz-alioth-3184 kernel: Bluetooth: BNEP socket layer initialized
+Oct 21 09:09:00 ncz-alioth-3184 kernel: Bluetooth: MGMT ver 1.23
+Oct 21 09:09:00 ncz-alioth-3184 kernel: hid-appletb-kbd 0003:05AC:8302.0009: input: USB HID v1.01 Keyboard [Apple Inc. Touch Bar Display] on usb-t2bce_vhci-6/input0
+Oct 21 09:09:00 ncz-alioth-3184 kernel: input: Apple Inc. Apple Internal Keyboard / Trackpad as /devices/pci0000:00/0000:00:1b.0/0000:04:00.1/t2bce_core/t2bce_core/t2bce_vhci/usb9/9-5/9-5:1.2/0003:05AC:0340.0006/input/input16
+Oct 21 09:09:00 ncz-alioth-3184 kernel: NET: Registered PF_ALG protocol family
+Oct 21 09:09:01 ncz-alioth-3184 kernel: magicmouse 0003:05AC:0340.0006: input,hiddev6,hidraw9: USB HID v1.01 Mouse [Apple Inc. Apple Internal Keyboard / Trackpad] on usb-t2bce_vhci-5/input2
+Oct 21 09:09:01 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: carrier on
+Oct 21 09:09:01 ncz-alioth-3184 kernel: scsi 0:0:0:0: Direct-Access     Generic  MassStorageClass 2959 PQ: 0 ANSI: 6
+Oct 21 09:09:01 ncz-alioth-3184 kernel: scsi 0:0:0:1: Direct-Access     Generic  MassStorageClass 2959 PQ: 0 ANSI: 6
+Oct 21 09:09:01 ncz-alioth-3184 kernel: scsi 0:0:0:0: Attached scsi generic sg0 type 0
+Oct 21 09:09:01 ncz-alioth-3184 kernel: scsi 0:0:0:1: Attached scsi generic sg1 type 0
+Oct 21 09:09:01 ncz-alioth-3184 kernel: sd 0:0:0:0: [sda] Media removed, stopped polling
+Oct 21 09:09:01 ncz-alioth-3184 kernel: sd 0:0:0:1: [sdb] Media removed, stopped polling
+Oct 21 09:09:01 ncz-alioth-3184 kernel: sd 0:0:0:1: [sdb] Attached SCSI removable disk
+Oct 21 09:09:01 ncz-alioth-3184 kernel: sd 0:0:0:0: [sda] Attached SCSI removable disk
+Oct 21 09:09:01 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: entered promiscuous mode
+Oct 21 09:09:01 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: Promiscuous mode enabled
+Oct 21 09:09:01 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: Promiscuous mode enabled
+Oct 21 09:09:02 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: Promiscuous mode enabled
+Oct 21 09:09:03 ncz-alioth-3184 kernel: r8152 6-1.1:1.0 enx00e04c684072: Promiscuous mode enabled
+Oct 21 09:09:11 ncz-alioth-3184 kernel: pci 0000:03:00.0: deferred probe pending: (reason unknown)
+Oct 21 09:09:11 ncz-alioth-3184 kernel: pci 0000:00:02.0: deferred probe pending: (reason unknown)

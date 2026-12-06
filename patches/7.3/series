@@ -1,0 +1,47 @@
+# amd64 T2 patch series for Linux 7.3.6 (base v7.3.6 = 1a0388846138; the 7.3.5
+# entries below apply unchanged on v7.3.6 except 7103/7106, which dropped the
+# pcie_ports_native clause that v7.3.6 already folded into host->native_aer).
+# One entry per line, applied in this order with patch -p1 -F0.
+# Paths are relative to patches/. A bare name is the shared flat file; 7.4/<name>
+# is the 7.4 port, which applies unchanged on 7.3.5; 7.3/<name> is a 7.3 port.
+# Same 32-patch queue and order as the 7.4.0-rc3-4 series (operator 2026-11-20:
+# the 7.3.5 line carries the same patches as 7.4).
+# 7.3 ports: 7103 and 7106 were ported for v7.3.5 (which kept the
+# `pcie_ports_native` clauses that mainline 7.4 dropped); on v7.3.6 those
+# clauses are already folded into `host->native_aer`, so the ports now match
+# the 7.4 versions except for the remaining stable-tree context.
+# Bare flat files for 4001, 4004, 8002, 9102, 9503 (the 7.4 ports do not apply on 7.3.5).
+# Dropped (already upstream in 7.3.5): 9506. Superseded: 9013 (see 7101-7107).
+# Not carried: 8003 (APFS build fix for the 7.4 const mnt_idmap API); it breaks fs/apfs on 7.3.5, where inode_operations still take a non-const mnt_idmap.
+# 7101-7107: Lukas Wunner, [PATCH v2 0/7] linux-pci 2026-11-18; carried until 7.3.6.
+1001-Add-t2bce-driver-stack.patch
+1002-Integrate-t2bce-driver-stack.patch
+1003-t2bce-ave-handle-ERR_PTR-core-device.patch
+7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
+2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
+2010-vga-switcheroo-keep-boot-gpu-guard-on-non-t2-apple.patch
+4001-asahi-trackpad.patch
+4004-HID-magicmouse-Add-support-for-trackpads-found-on-T2.patch
+6001-drm-amd-pm-Fix-boot-problems-in-5300.patch
+6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
+6003-drm-amd-pm-suppress-CG_TACH-on-Apple-T2-panel-Navi14.patch
+7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch
+7.4/7002-SMU-Add-Lower-power-limits-to-NAVI14-Apple-macs.patch
+7.4/7101-PCI-DPC-Avoid-access-to-non-existent-AER-capability.patch
+7.4/7102-PCI-DPC-Reinstate-support-for-AER-incapable-ports.patch
+7.3/7103-PCI-ERR-Clear-error-status-bits-more-selectively.patch
+7.4/7104-PCI-ERR-Avoid-stale-error-status-bits-on-recovery-failure.patch
+7.4/7105-PCI-AER-Drop-AER-native-check-from-handles_cxl_errors.patch
+7.3/7106-PCI-AER-Move-AER-capability-check-out-of-pcie_aer_is_native.patch
+7.4/7107-PCI-AER-Enable-baseline-capability-error-reporting.patch
+8001-Add-APFS-driver.patch
+8002-Necessary-modifications-to-build-APFS-with-the-kerne.patch
+9001-ACPI-x86-Apple-T2-systems-need-early-CPU-offlining.patch
+9002-Bluetooth-hci_event-strip-Broadcom-vendor-bits-from-adv-type.patch
+7.4/9014-ACPI-x86-utils-treat-unused-URT2-on-MacBookPro16-1-as-not-present.patch
+9101-integrity-T2-cert-skip-is-info-not-error.patch
+9102-bluetooth-btbcm-identify-BCM4364B3-and-quiet-T2-rom-patchram.patch
+7.4/9103-Bluetooth-hci_bcm-skip-no-op-early-baudrate-change.patch
+9503-wifi-brcmfmac-handle-missing-D3-ACK-on-BCM4377-T2-Macs.patch
+7.4/9006-wifi-brcmfmac-keep-ARP-and-ND-offload-off-on-the-BCM4364.patch
+9508-platform-x86-asus-wmi-narrow-ENODEV-fan_curve.patch
