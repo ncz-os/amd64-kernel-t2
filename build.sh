@@ -105,7 +105,7 @@ echo "CPU threads: $(nproc --all)"
 grep 'model name' /proc/cpuinfo | uniq
 
 get_next_version () {
-  echo $PKGREL
+  echo "$PKGREL"
 }
 
 ### Clean up
@@ -186,7 +186,7 @@ grep -qF 'zalloc_cpumask_var' "${REPO_PATH}"/patches/9001-*.patch || {
 }
 
 # Resolve the patch line for the cloned kernel (flat = 7.3.x, 7.4 = series).
-# shellcheck source=scripts/t2-series.sh
+# shellcheck source=scripts/t2-series.sh disable=SC1091
 . "${REPO_PATH}/scripts/t2-series.sh"
 KERNEL_SOURCE_VERSION=$(make -s kernelversion)
 T2_SERIES="${T2_SERIES:-$(t2_series_for_kernel "${WORKING_PATH}/patches" "${KERNEL_SOURCE_VERSION}")}"
@@ -204,14 +204,14 @@ fi
 # 9001 with the zalloc fix are in the series; 9010 and 9011 are not.
 series_has() { printf '%s\n' "${SERIES_FILES[@]}" | grep -q "/$1-[^/]*\.patch\$"; }
 series_file() { printf '%s\n' "${SERIES_FILES[@]}" | grep "/$1-[^/]*\.patch\$" | head -n 1; }
-series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)" || {
+if ! { series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)"; }; then
   echo "ERROR: series ${T2_SERIES} lacks 2010 with the apple_t2_present() T2 scoping" >&2
   exit 1
-}
-series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)" || {
+fi
+if ! { series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)"; }; then
   echo "ERROR: series ${T2_SERIES} lacks 9001 with the zalloc_cpumask_var fix" >&2
   exit 1
-}
+fi
 for n in 9010 9011; do
   if series_has "${n}"; then
     echo "ERROR: series ${T2_SERIES} contains ${n}; it must not be applied on this line" >&2
