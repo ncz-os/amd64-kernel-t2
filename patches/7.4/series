@@ -1,7 +1,7 @@
-# amd64 T2 patch series for Linux 7.4 (base v7.4-rc3 = aebb72744764).
+# amd64 T2 patch series for Linux 7.4 (base v7.4 = 87b69755cfd3).
 # One entry per line, applied in this order with patch -p1 -F0.
-# Paths are relative to patches/. A bare name is the shared 7.3.1 file
-# (byte-identical to the 7.3.1 file); 7.4/<name> is a port, rebased on the newest rc named above.
+# Paths are relative to patches/. A bare name is shared with the 7.3.x line.
+# Entries under 7.4/ are specific to this series.
 # Per-patch decisions and evidence: docs/PATCHES-7.4.md.
 # Dropped (already upstream in v7.4-rc1): 4003, 5001, 5002, 9504.
 # Optional (this branch only): 9006, t2linux BCM4364 ARP/ND offload off, posted 2026-11-04, not upstream.
@@ -11,24 +11,17 @@
 # 7101-7107: Lukas Wunner, [PATCH v2 0/7] Error reporting for AER-incapable
 # devices, linux-pci 2026-11-18, <cover.1794997749.git.lukas@wunner.de>,
 # base pci.git aer 6d69eeae8966; not upstream yet. Mail text kept byte for byte.
-# 9601/9602: Sinty OS kernel modules (singularityos-lab) added by the operator
-# decision 2026-11-23. 9601 = sinty_compute (memory-range generations,
-# /dev/sinty-compute, /sys/kernel/sinty_compute); 9602 = sinty_scheduler (blk-mq
-# elevator with interactive/normal/background classes, /sys/kernel/sinty_scheduler).
-# Both are in-tree module patches (CONFIG_SINTY_COMPUTE / CONFIG_SINTY_SCHEDULER,
-# tristate, default n; shipping configs set =m). The C sources are byte-identical
-# to upstream main HEAD (f0bd1e91f8c9 / f94210b3d2f0); only the Kconfig/Makefile
-# integration is local. See docs/sinty/SINTY-KERNEL-PATCHES-20261123.md.
 1001-Add-t2bce-driver-stack.patch
-1002-Integrate-t2bce-driver-stack.patch
+7.4/1002-Integrate-t2bce-driver-stack.patch
 1003-t2bce-ave-handle-ERR_PTR-core-device.patch
+1004-Add-Apple-T2-platform-modules.patch
 7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
 2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
 2010-vga-switcheroo-keep-boot-gpu-guard-on-non-t2-apple.patch
 7.4/4001-asahi-trackpad.patch
 7.4/4004-HID-magicmouse-Add-support-for-trackpads-found-on-T2.patch
 6001-drm-amd-pm-Fix-boot-problems-in-5300.patch
-6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
+7.4/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
 6003-drm-amd-pm-suppress-CG_TACH-on-Apple-T2-panel-Navi14.patch
 7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch
 7.4/7002-SMU-Add-Lower-power-limits-to-NAVI14-Apple-macs.patch
@@ -51,5 +44,7 @@
 7.4/9503-wifi-brcmfmac-handle-missing-D3-ACK-on-BCM4377-T2-Macs.patch
 7.4/9006-wifi-brcmfmac-keep-ARP-and-ND-offload-off-on-the-BCM4364.patch
 9508-platform-x86-asus-wmi-narrow-ENODEV-fan_curve.patch
-7.4/9601-misc-sinty_compute-add-the-Sinty-OS-compute-kernel-module.patch
-7.4/9602-misc-sinty_scheduler-add-the-Sinty-OS-disk-I-O-scheduler.patch
+7.4/9601-thunderbolt-Apple-T2-runtime-PM.patch
+7.4/9602-thunderbolt-Harden-Apple-T2-runtime-power.patch
+9603-thunderbolt-Take-over-Apple-T2-root-ports-with-bandwidth-control.patch
+9604-hwmon-bind-t2smc-only-on-T2-Macs-and-applesmc-on-others.patch

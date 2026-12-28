@@ -1,7 +1,7 @@
 #!/bin/bash
 # Test harness for ncz-t2-debug-stage against a scratch loop-mounted vfat ESP.
 set -u
-T=$(mktemp -d /var/tmp/ncz-t2-dbg-test.XXXXXX)
+T=$(mktemp -d "${TMPDIR:-/var/tmp}/ncz-t2-dbg-test.XXXXXX") || exit 1
 D=$1   # dir containing ncz-t2-debug-stage, entries.tsv, refind.conf fixture
 pass=0; failc=0
 ok() { echo "PASS: $*"; pass=$((pass+1)); }
@@ -92,7 +92,7 @@ cat > $T/bin/dkms <<'EOF'
 #!/bin/bash
 k=
 while [ $# -gt 0 ]; do case "$1" in -k) k=$2; shift 2;; *) shift;; esac; done
-mods=${NCZ_T2_DKMS_MODULES:-t2smc t2gmux t2smp t2thunderbolt}
+mods=${NCZ_T2_DKMS_MODULES:-t2smc t2gmux t2smp}
 missing=" ${NCZ_T2_STUB_DKMS_MISSING:-} "
 for m in $mods; do
     case "$missing" in
@@ -103,8 +103,8 @@ done
 exit 0
 EOF
 chmod +x $T/bin/apt-get $T/bin/dpkg-deb $T/bin/dkms
-export NCZ_T2_DKMS_MODULES="t2smc t2gmux t2smp t2thunderbolt"
-PATH="$T/bin:$PATH" NCZ_T2_STUB_DKMS_MISSING="" $X install $T/debs > $T/oi1 2>&1 && ok "install passes when all four DKMS modules are installed" || { bad "install with all DKMS modules installed"; cat $T/oi1; }
+export NCZ_T2_DKMS_MODULES="t2smc t2gmux t2smp"
+PATH="$T/bin:$PATH" NCZ_T2_STUB_DKMS_MISSING="" $X install $T/debs > $T/oi1 2>&1 && ok "install passes when all three DKMS modules are installed" || { bad "install with all DKMS modules installed"; cat $T/oi1; }
 PATH="$T/bin:$PATH" NCZ_T2_STUB_DKMS_MISSING="t2smp" $X install $T/debs > $T/oi2 2>&1 && bad "install passed with a missing DKMS module" || ok "install fails when a DKMS module is not installed"
 grep -q 't2smp' $T/oi2 && ok "failing install names the missing module" || bad "failing install did not name the missing module"
 echo "RESULT pass=$pass fail=$failc"

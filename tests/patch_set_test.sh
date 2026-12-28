@@ -159,18 +159,18 @@ check "9101 is in patches/ (applied)" "yes" \
 check "9102 is in patches/ (applied)" "yes" \
   "$([ -n "${P9102}" ] && echo yes || echo no)"
 
-echo "# the unified 7.3.0-final series is exactly the reviewed set (24 final + 6003 + 9508)"
-expected_series="1001 1002 1003 2008 2009 2010 4001 4003 4004 5001 5002 6001 6002 6003 7001 8001 8002 9001 9002 9013 9101 9102 9503 9504 9506 9508"
+echo "# the flat series holds the reviewed patches plus the T2 platform modules"
+expected_series="1001 1002 1003 1004 2008 2009 2010 4001 4003 4004 5001 6001 6002 6003 7001 8001 8002 9001 9002 9013 9101 9102 9503 9504 9508 9601 9602 9603 9604"
 actual_series=$(cd "${PATCHES}" 2>/dev/null && ls -1 -- *.patch 2>/dev/null | cut -c1-4 | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')
-check "patches/ holds exactly the 26 reviewed patches (final 24 + 6003 + 9508)" "${expected_series}" "${actual_series}"
+check "patches/ holds exactly the 29 reviewed patches" "${expected_series}" "${actual_series}"
 for n in 7002 7003 9003 9010 9011 9012 9505 9507 3001; do
   check "${n} is not applied" "no" \
     "$(compgen -G "${PATCHES}/${n}-*.patch" >/dev/null && echo yes || echo no)"
 done
-check "9506 maps the brcmfmac RX packet IDs DMA_BIDIRECTIONAL" "yes" \
-  "$(grep -qE '^\+[[:space:]]+DMA_BIDIRECTIONAL\);' "${PATCHES}"/9506-*.patch 2>/dev/null && echo yes || echo no)"
-check "5002 keeps its t2linux authorship" "yes" \
-  "$(grep -qF 'From: Vasilij Markin' "${PATCHES}"/5002-*.patch 2>/dev/null && echo yes || echo no)"
+check "held 9506 records the brcmfmac RX DMA fix" "yes" \
+  "$(grep -qE '^\+[[:space:]]+DMA_BIDIRECTIONAL\);' "${REPO_ROOT}/held"/9506-*.patch 2>/dev/null && echo yes || echo no)"
+check "held 5002 keeps its t2linux authorship" "yes" \
+  "$(grep -qF 'From: Vasilij Markin' "${REPO_ROOT}/held"/5002-*.patch 2>/dev/null && echo yes || echo no)"
 check "9001 keeps Andre Eikmeyer's authorship" "yes" \
   "$(grep -qE '^From: .*Eikmeyer' "${PATCHES}"/9001-*.patch 2>/dev/null && echo yes || echo no)"
 

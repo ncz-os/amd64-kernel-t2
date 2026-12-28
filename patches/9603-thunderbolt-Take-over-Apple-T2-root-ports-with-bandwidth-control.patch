@@ -1,0 +1,103 @@
+From: Jason Perlow <jperlow@gmail.com>
+Subject: [PATCH] thunderbolt: take over Apple T2 root ports with bandwidth control
+
+The hardening patch leaves a Titan Ridge root port with pcieport when the
+port has any PCIe port service. The port driver adds the bandwidth
+control service to every root port that supports more than one link
+speed, so on a MacBookPro16,1 both Titan Ridge root ports carry it
+(0000:00:01.1:pcie010 and 0000:00:01.2:pcie010) and neither is taken
+over. The host routers then never get runtime PM and both NHIs stay in
+D0, with nothing in the log.
+
+Do not count bandwidth control as a service that keeps the port with
+pcieport. It only follows speed changes of the fixed link to the
+controller and returns when pcieport binds again. PME, AER, hotplug and
+DPC still keep the port with pcieport.
+
+Say why a matching root port is left alone.
+
+ drivers/thunderbolt/apple.c | 39 ++++++++++++++++++++++++++++++++-------
+ 1 file changed, 32 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/thunderbolt/apple.c b/drivers/thunderbolt/apple.c
+--- a/drivers/thunderbolt/apple.c
++++ b/drivers/thunderbolt/apple.c
+@@ -23,6 +23,8 @@
+ #define TB_APPLE_MAX_PORTS	4
+ #define TB_APPLE_MAX_DSBS	8
+ #define TB_APPLE_AUTOSUSPEND_MS	1000
++/* PCIE_PORT_SERVICE_BWCTRL, the low byte of a port service device id. */
++#define TB_APPLE_SERVICE_BWCTRL	0x10
+ 
+ static bool apple_t2_rtd3;
+ module_param(apple_t2_rtd3, bool, 0444);
+@@ -730,10 +732,28 @@
+ 	},
+ };
+ 
+-/* Keep native PCIe port services on any root port that provides them. */
++/*
++ * Keep native PCIe port services on any root port that provides them.
++ * Bandwidth control does not count. The port driver adds it to every
++ * root port with more than one link speed, it only follows speed changes
++ * of the fixed link to the controller and it returns when pcieport binds
++ * again.
++ */
+ static int tb_apple_port_service(struct device *dev, void *data)
+ {
+-	return dev->bus && !dev_is_pci(dev);
++	const char *id;
++	unsigned int service;
++
++	if (!dev->bus || dev_is_pci(dev))
++		return 0;
++
++	/* Port service devices are named <port>:pcie<type and service>. */
++	id = strrchr(dev_name(dev), ':');
++	if (id && sscanf(id, ":pcie%x", &service) == 1 &&
++	    (service & 0xff) == TB_APPLE_SERVICE_BWCTRL)
++		return 0;
++
++	return 1;
+ }
+ 
+ static void tb_apple_rebind(struct pci_dev *port)
+@@ -760,25 +780,33 @@
+ 
+ 		match = tb_apple_find(port, &tap);
+ 		tb_apple_put_tree(&tap);
+-		if (!match || device_has_driver_override(&port->dev) ||
+-		    device_for_each_child(&port->dev, NULL, tb_apple_port_service))
++		if (!match)
+ 			continue;
++		if (device_has_driver_override(&port->dev) ||
++		    device_for_each_child(&port->dev, NULL, tb_apple_port_service)) {
++			pci_info(port, "Thunderbolt runtime power control not enabled, the port has a driver override or PCIe port services\n");
++			continue;
++		}
+ 
+ 		device_lock(&port->dev);
+ 		match = !port->dev.driver ||
+ 			!strcmp(port->dev.driver->name, "pcieport");
+ 		device_unlock(&port->dev);
+-		if (!match)
++		if (!match) {
++			pci_info(port, "Thunderbolt runtime power control not enabled, the port is bound to another driver\n");
+ 			continue;
++		}
+ 
+ 		device_release_driver(&port->dev);
+ 		WRITE_ONCE(tb_apple_probing, port);
+ 		match = !device_driver_attach(&tb_apple_driver.driver, &port->dev);
+ 		WRITE_ONCE(tb_apple_probing, NULL);
+-		if (match && READ_ONCE(port->driver) == &tb_apple_driver)
++		if (match && READ_ONCE(port->driver) == &tb_apple_driver) {
+ 			tb_apple_ports[n++] = pci_dev_get(port);
+-		else
++		} else {
++			pci_warn(port, "Thunderbolt runtime power control could not attach\n");
+ 			tb_apple_rebind(port);
++		}
+ 	}
+ 	pci_dev_put(port);
+ }

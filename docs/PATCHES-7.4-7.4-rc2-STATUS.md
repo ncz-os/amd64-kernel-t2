@@ -1,7 +1,7 @@
 # patches/7.4 on v7.4-rc2 (2026-11-15T02:07:20Z)
 
 - kernel: v7.4-rc2 = 7475ea8b58616b33c04afb976cf0fbaad9dd63fb
-- packaging base: hv/lane-a-t2-74-rc2-ports-20261115 = 9b85cf1c7a7606f9947da105ed6d5f7d1aa3ec7f
+- packaging base: t2-74-rc2-ports-20261115 = 9b85cf1c7a7606f9947da105ed6d5f7d1aa3ec7f
 - apply: series order, patch -p1 -F0 (as build.sh)
 - produced series: 25 entries (26 evaluated, 1 dropped as upstreamed), patch_list_sha256 b49d7388f5f94e46e289e996be20de2c83432acd0c2db91c2de90174f68ac0f6
 

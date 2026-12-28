@@ -8,4 +8,5 @@ After=systemd-journald.service
 [Service]
 ExecStart=/usr/local/sbin/ncz-netlog
 Restart=always
+RestartPreventExitStatus=78
 RestartSec=1

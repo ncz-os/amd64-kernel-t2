@@ -2,13 +2,13 @@
 # Test harness for ncz-t2-bootcheck. Builds a scratch root from the fixtures,
 # points the script at stub commands, and asserts the expected PASS/FAIL/WARN.
 #
-# Run on Linux (build-host); uses cp -a, symlinks and python3.
+# Run on Linux (HYDRA); uses cp -a, symlinks and python3.
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 SCRIPT=$HERE/../ncz-t2-bootcheck
 FIX=$HERE/bootcheck-fixtures
-T=$(mktemp -d /var/tmp/ncz-bootcheck-test.XXXXXX)
+T=$(mktemp -d "${TMPDIR:-/var/tmp}/ncz-bootcheck-test.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 
 pass=0
@@ -121,7 +121,7 @@ expect_not "regression: errors not FAIL" grep -q '^FAIL errors' "$T/out"
 
 # --- unreadable kernel log: log checks SKIP, never PASS/FAIL ------------------
 # dmesg is denied (Operation not permitted) and journalctl prints only the
-# "not seeing messages from other users" hint, as on build-host for a non-root user.
+# "not seeing messages from other users" hint, as on CHIMERA for a non-root user.
 run_case log-unreadable
 expect "unreadable: exit 0 (SKIP only)" test "$RC" -eq 0
 expect "unreadable: smc-ready SKIP" grep -q '^SKIP smc-ready: kernel log unreadable' "$T/out"
@@ -178,7 +178,7 @@ run_case healthy --expect-kernel 9.9.9-nope
 expect "expect-kernel mismatch: non-zero exit" test "$RC" -ne 0
 expect "expect-kernel mismatch: kernel FAIL" grep -q '^FAIL kernel' "$T/out"
 
-run_case healthy --expect-kernel 7.2.9-1-t2-trixie
+run_case healthy --expect-kernel 7.3.0-1-t2-trixie
 expect "expect-kernel match: exit 0" test "$RC" -eq 0
 
 # --- --json parses and covers every check -------------------------------------

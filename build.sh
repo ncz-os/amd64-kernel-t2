@@ -20,6 +20,11 @@ apt-get install -y lsb-release
 #                      the first 7.3.0-final build is <version>-1, exactly as
 #                      the first rc7 build was <version>-1; apt orders it
 #                      above every 7.3.0-rc7-* package)
+#   DEB_VERSION        full Debian package version. From the 7.4.0 final on it
+#                      must be <kernel release>+rN, e.g. 7.4.0-t2-ncz+r1: dpkg
+#                      splits the revision at the last hyphen, so the legacy
+#                      7.4.0-1 sorts below the published 7.4.0-rc7-1. Unset keeps
+#                      the legacy <version>-${PKGREL} form for 7.3.x and rc builds.
 #   T2_LOCALVERSION    full LOCALVERSION (default -t2-ncz: a fixed, host-independent
 #                      name so the release is <kernel version>-t2-ncz, e.g.
 #                      7.3.0-t2-ncz or 7.3.0-rc6-t2-ncz; the revision lives in the
@@ -34,14 +39,6 @@ apt-get install -y lsb-release
 #                      KERNEL_VERSION=7.3 KERNEL_REF=v7.3 REQUIRE_PRERELEASE=0 PKGREL=1
 #                      (the version pin is read live via `make kernelversion`;
 #                      nothing is hardcoded here).
-#   7.3.6 promotion (2026-11-23): the stable default line is pinned here.
-#                      `KERNEL_VERSION=7.3.6 KERNEL_REF=v7.3.6` builds the
-#                      official 7.3 shipping series (patches/7.3/series)
-#                      against the tagged stable tree (v7.3.6 =
-#                      1a0388846138, stable/linux.git). The 7.3.5-era preview
-#                      docs (docs/736-preview/) are superseded by the real
-#                      tag; see docs/736-preview/CHANGELOG-TRIAGE.md and the
-#                      promotion build in docs/sinty/SINTY-KERNEL-PATCHES-20261123.md.
 #   SKIP_PATCHES       space-separated patch basenames to leave out. Each must
 #                      exist in patches/; every skip is logged and recorded in
 #                      PROVENANCE. Used for merge-window bisect builds, where
@@ -59,14 +56,15 @@ apt-get install -y lsb-release
 #   T2_SERIES          which patch line to apply (scripts/t2-series.sh). Default:
 #                      follow the cloned kernel, i.e. <major.minor> when
 #                      patches/<major.minor>/series exists (7.4), otherwise
-#                      "flat" = patches/*.patch, the unchanged 7.3.x line.
+#                      "flat" = patches/*.patch, the 7.3.x line.
 #                      7.4-rc1 build: KERNEL_VERSION=7.4-rc1 KERNEL_REF=v7.4-rc1
 #                      REQUIRE_PRERELEASE=1 and the torvalds tree (or a
 #                      file:// mirror carrying the tag) as KERNEL_REPOSITORY.
-KERNEL_VERSION="${KERNEL_VERSION:-7.3.7}"
+KERNEL_VERSION="${KERNEL_VERSION:-7.3.1}"
 SKIP_PATCHES="${SKIP_PATCHES:-}"
 KERNEL_REF="${KERNEL_REF:-v${KERNEL_VERSION}}"
 PKGREL="${PKGREL:-r295}"
+DEB_VERSION="${DEB_VERSION:-}"
 REQUIRE_PRERELEASE="${REQUIRE_PRERELEASE:-0}"
 DISTRO=$(lsb_release -i | cut -d ":" -f 2 | xargs)
 CODENAME=$(lsb_release -c | cut -d ":" -f 2 | xargs)
@@ -105,7 +103,7 @@ echo "CPU threads: $(nproc --all)"
 grep 'model name' /proc/cpuinfo | uniq
 
 get_next_version () {
-  echo "$PKGREL"
+  echo $PKGREL
 }
 
 ### Clean up
@@ -117,8 +115,8 @@ rm -rf "${KERNEL_PATH}"
 
 ### Dependencies
 apt-get install -y build-essential fakeroot libncurses-dev bison flex libssl-dev libelf-dev \
-  openssl dkms libudev-dev libpci-dev libiberty-dev autoconf wget xz-utils git \
-  libcap-dev bc rsync cpio debhelper kernel-wedge curl gawk dwarves zstd python3 libdw-dev
+  openssl libudev-dev libpci-dev libiberty-dev autoconf wget xz-utils git \
+  libcap-dev bc rsync cpio debhelper kernel-wedge curl gawk dwarves zstd python3 libdw-dev kmod
 
 ### get Kernel and Drivers
 if [[ ${KERNEL_REPOSITORY} = file://* ]]; then
@@ -186,7 +184,7 @@ grep -qF 'zalloc_cpumask_var' "${REPO_PATH}"/patches/9001-*.patch || {
 }
 
 # Resolve the patch line for the cloned kernel (flat = 7.3.x, 7.4 = series).
-# shellcheck source=scripts/t2-series.sh disable=SC1091
+# shellcheck source=scripts/t2-series.sh
 . "${REPO_PATH}/scripts/t2-series.sh"
 KERNEL_SOURCE_VERSION=$(make -s kernelversion)
 T2_SERIES="${T2_SERIES:-$(t2_series_for_kernel "${WORKING_PATH}/patches" "${KERNEL_SOURCE_VERSION}")}"
@@ -204,14 +202,14 @@ fi
 # 9001 with the zalloc fix are in the series; 9010 and 9011 are not.
 series_has() { printf '%s\n' "${SERIES_FILES[@]}" | grep -q "/$1-[^/]*\.patch\$"; }
 series_file() { printf '%s\n' "${SERIES_FILES[@]}" | grep "/$1-[^/]*\.patch\$" | head -n 1; }
-if ! { series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)"; }; then
+series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)" || {
   echo "ERROR: series ${T2_SERIES} lacks 2010 with the apple_t2_present() T2 scoping" >&2
   exit 1
-fi
-if ! { series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)"; }; then
+}
+series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)" || {
   echo "ERROR: series ${T2_SERIES} lacks 9001 with the zalloc_cpumask_var fix" >&2
   exit 1
-fi
+}
 for n in 9010 9011; do
   if series_has "${n}"; then
     echo "ERROR: series ${T2_SERIES} contains ${n}; it must not be applied on this line" >&2
@@ -252,6 +250,15 @@ for file in "${SERIES_FILES[@]}"; do
   APPLIED_FILES+=("${file}")
 done
 
+# Android binder for Waydroid: which driver this kernel has decides whether the
+# build needs a Rust toolchain (7.4 and later).
+# shellcheck source=scripts/t2-binder.sh
+. "${REPO_PATH}/scripts/t2-binder.sh"
+BINDER_SYM=$(t2_binder_symbol "${KERNEL_PATH}")
+if [ "${BINDER_SYM}" = ANDROID_BINDER_IPC_RUST ]; then
+  apt-get install -y rustc rust-src bindgen
+fi
+
 #chmod a+x "${KERNEL_PATH}"/debian/rules
 #chmod a+x "${KERNEL_PATH}"/debian/scripts/*
 #chmod a+x "${KERNEL_PATH}"/debian/scripts/misc/*
@@ -282,8 +289,13 @@ cp -v "${WORKING_PATH}/templates/default-config-${CONFIG}" "${KERNEL_PATH}/.conf
 ./scripts/config --undefine DEBUG_INFO_COMPRESSED
 ./scripts/config --set-val  DEBUG_INFO_NONE       y
 ./scripts/config --set-val  DEBUG_INFO_DWARF5     n
-./scripts/config --enable   CONFIG_ANDROID_BINDER_IPC
-./scripts/config --enable   CONFIG_ANDROID_BINDERFS
+if [ "${BINDER_SYM}" = ANDROID_BINDER_IPC_RUST ]; then
+  make rustavailable
+  ./scripts/config --enable CONFIG_RUST
+else
+  ./scripts/config --enable CONFIG_ANDROID_BINDERFS
+fi
+./scripts/config --enable   "CONFIG_${BINDER_SYM}"
 ./scripts/config --set-str  CONFIG_ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
 
 # Enable T2 drivers
@@ -298,11 +310,21 @@ cp -v "${WORKING_PATH}/templates/default-config-${CONFIG}" "${KERNEL_PATH}/.conf
 ./scripts/config --module CONFIG_T2BCE_AUDIO
 ./scripts/config --module CONFIG_T2BCE_DMA
 ./scripts/config --module CONFIG_T2BCE_AVE
+./scripts/config --module CONFIG_T2SMC
+./scripts/config --module CONFIG_T2GMUX
+./scripts/config --module CONFIG_USB4
+# T2 Macs use t2smc; older Macs use applesmc. Patch 9604 keeps them apart.
+./scripts/config --module CONFIG_SENSORS_APPLESMC
+./scripts/config --disable CONFIG_APPLE_GMUX
 # brcmfmac: with BRCM_TRACING=y, brcmf_info() is compiled as brcmf_err(), so
 # routine lines ("using brcm/... for chip", "TxCap blob found", "Firmware:
 # BCM4364/4 ...") land at KERN_ERR every boot. The ubuntu template turns it
 # on; the shipped 7.3.0 configs (reference/shipping) had it off.
 ./scripts/config --disable CONFIG_BRCM_TRACING
+# drm_panic: the qr_code screen needs DRM_PANIC_SCREEN_QR_CODE (Rust), which
+# this build does not enable; the kernel then warns at boot and falls back to
+# "user". Set "user" directly.
+./scripts/config --set-str DRM_PANIC_SCREEN user
 #./scripts/config --module CONFIG_MFD_MACSMC
 #./scripts/config --module CONFIG_MFD_MACSMC_CORE
 #./scripts/config --module CONFIG_MACSMC_RTKIT
@@ -316,28 +338,33 @@ cp -v "${WORKING_PATH}/templates/default-config-${CONFIG}" "${KERNEL_PATH}/.conf
 #./scripts/config --module CONFIG_RTC_DRV_MACSMC
 #./scripts/config --module CONFIG_MACSMC_POWER
 #./scripts/config --enable CONFIG_APPLE_BRIGHTNESS
-#./scripts/config --disable CONFIG_SENSORS_APPLESMC
 
 make olddefconfig
 
-# The T2 line relies on the t2smc DKMS module; applesmc must stay out (it has
-# silently changed state across version bumps before), and the in-tree t2bce
-# stack must be present. Check the final config the build consumes.
+# The T2 modules own the SMC and gmux device IDs. Check for competing drivers
+# and confirm the T2 stacks survived dependency resolution as modules.
 config_fail=0
-grep -qx '# CONFIG_SENSORS_APPLESMC is not set' .config || {
-  echo 'ERROR: final .config must not enable CONFIG_SENSORS_APPLESMC' >&2
-  config_fail=1
-}
+for sym in APPLE_GMUX; do
+  if grep -Eq "^CONFIG_${sym}=[ym]$" .config; then
+    echo "ERROR: final .config must disable CONFIG_${sym}" >&2
+    config_fail=1
+  fi
+done
 grep -qx '# CONFIG_BRCM_TRACING is not set' .config || {
   echo 'ERROR: final .config must not enable CONFIG_BRCM_TRACING (brcmfmac info lines become errors)' >&2
   config_fail=1
 }
-for sym in T2BCE_CORE T2BCE_VHCI T2BCE_AUDIO T2BCE_DMA T2BCE_AVE; do
+for sym in T2BCE_CORE T2BCE_VHCI T2BCE_AUDIO T2BCE_DMA T2BCE_AVE T2SMC T2GMUX USB4 SENSORS_APPLESMC; do
   grep -qx "CONFIG_${sym}=m" .config || {
     echo "ERROR: final .config lacks CONFIG_${sym}=m" >&2
     config_fail=1
   }
 done
+if grep -qx 'CONFIG_DRM_PANIC=y' .config && ! grep -qx 'CONFIG_DRM_PANIC_SCREEN="user"' .config; then
+  echo 'ERROR: final .config must set CONFIG_DRM_PANIC_SCREEN="user"' >&2
+  config_fail=1
+fi
+t2_binder_check .config "${BINDER_SYM}" || config_fail=1
 [ "${config_fail}" = 0 ] || exit 1
 
 KERNEL_RELEASE="$(make -s kernelversion)${T2_LOCALVERSION}"
@@ -349,12 +376,22 @@ if [ "${REQUIRE_PRERELEASE}" = 1 ]; then
   esac
 fi
 echo "Kernel release: ${KERNEL_RELEASE}"
+if [ -n "${DEB_VERSION}" ]; then
+  if ! [[ "${DEB_VERSION}" =~ ^${KERNEL_RELEASE//./\\.}\+r[1-9][0-9]*$ ]]; then
+    echo "ERROR: DEB_VERSION ${DEB_VERSION} must be ${KERNEL_RELEASE}+rN" >&2
+    exit 1
+  fi
+  PKG_VERSION="${DEB_VERSION}"
+else
+  PKG_VERSION="$(make -s kernelversion)-$(get_next_version)"
+fi
+echo "Package version: ${PKG_VERSION}"
 
 # Get rid of the dirty tag
 echo "" >"${KERNEL_PATH}"/.scmversion
 
 # Build Deb packages
-make -j "$(getconf _NPROCESSORS_ONLN)" deb-pkg LOCALVERSION="${T2_LOCALVERSION}" KDEB_PKGVERSION="$(make kernelversion)-$(get_next_version)"
+make -j "$(getconf _NPROCESSORS_ONLN)" deb-pkg LOCALVERSION="${T2_LOCALVERSION}" KDEB_PKGVERSION="${PKG_VERSION}"
 
 # The release the build actually produced must be the one checked above.
 BUILT_RELEASE=$(cat include/config/kernel.release)
@@ -362,6 +399,17 @@ BUILT_RELEASE=$(cat include/config/kernel.release)
   echo "ERROR: built ${BUILT_RELEASE}, expected ${KERNEL_RELEASE}" >&2
   exit 1
 }
+
+# Make the image package own /usr/lib/modules/<release>/{vmlinuz,config}.
+# linux-base's 00-legacy-boot hook copies that vmlinuz over /boot on configure,
+# so a stale unowned copy from an earlier package revision of the same release
+# would silently put the old kernel back (see scripts/ship-modules-vmlinuz.sh).
+image_debs=(../linux-image-"${KERNEL_RELEASE}"_*.deb)
+[[ -e "${image_debs[0]}" && "${#image_debs[@]}" = 1 ]] || {
+  echo "ERROR: expected exactly one ../linux-image-${KERNEL_RELEASE}_*.deb, found ${#image_debs[@]}" >&2
+  exit 1
+}
+"${REPO_PATH}/scripts/ship-modules-vmlinuz.sh" "${image_debs[0]}" "${KERNEL_RELEASE}" --with-t2-modules
 
 #### Copy artifacts to shared volume
 echo >&2 "===]> Info: Copying debs and calculating SHA256 ... "
@@ -376,10 +424,16 @@ if [[ -e "${libc_debs[0]}" ]]; then
 fi
 {
   echo "kernel_release=${KERNEL_RELEASE}"
+  echo "package_version=${PKG_VERSION}"
   echo "kernel_ref=${KERNEL_REF}"
   echo "kernel_repository=${KERNEL_REPOSITORY}"
   echo "source_commit=${SOURCE_COMMIT}"
   echo "config_template=${CONFIG}"
+  echo "binder=CONFIG_${BINDER_SYM}"
+  if [ "${BINDER_SYM}" = ANDROID_BINDER_IPC_RUST ]; then
+    echo "rustc=$(rustc --version)"
+    echo "bindgen=$(bindgen --version)"
+  fi
   echo "build_host_distro=${DISTRO} ${CODENAME}"
   echo "t2_repo_commit=$(git -c safe.directory="*" -C "${REPO_PATH}" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "skipped_patches=${SKIP_PATCHES:-<none>}"

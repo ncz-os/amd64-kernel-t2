@@ -1,0 +1,84 @@
+From: Jason Perlow <jperlow@gmail.com>
+Subject: [PATCH] hwmon: bind t2smc only on T2 Macs and applesmc only on others
+
+t2smc and applesmc drive the same SMC, and older Macs use the same ACPI
+IDs that t2smc matches. Split them on the Apple T2 bridge (106b:1801) so
+that exactly one can bind on any machine, and let both be built.
+
+---
+diff --git a/drivers/hwmon/applesmc.c b/drivers/hwmon/applesmc.c
+--- a/drivers/hwmon/applesmc.c
++++ b/drivers/hwmon/applesmc.c
+@@ -29,6 +29,7 @@
+ #include <linux/hwmon-sysfs.h>
+ #include <linux/io.h>
+ #include <linux/leds.h>
++#include <linux/pci.h>
+ #include <linux/hwmon.h>
+ #include <linux/workqueue.h>
+ #include <linux/err.h>
+@@ -1420,11 +1421,21 @@
+ 	.read_string = applesmc_hwmon_read_string,
+ };
+ 
++/* Macs with an Apple T2 bridge are driven by t2smc. */
++static const struct pci_device_id applesmc_t2_bridge[] = {
++	{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, 0x1801) },
++	{ }
++};
++
+ static int __init applesmc_init(void)
+ {
+ 	int i;
+ 	int ret;
+ 
++	/* Leave before touching the SMC ports, and without a boot warning. */
++	if (pci_dev_present(applesmc_t2_bridge))
++		return -ENODEV;
++
+ 	if (!dmi_check_system(applesmc_whitelist)) {
+ 		pr_warn("supported laptop not found!\n");
+ 		ret = -ENODEV;
+diff --git a/drivers/staging/t2-apple/t2smc.c b/drivers/staging/t2-apple/t2smc.c
+--- a/drivers/staging/t2-apple/t2smc.c
++++ b/drivers/staging/t2-apple/t2smc.c
+@@ -28,6 +28,7 @@
+ #include <linux/err.h>
+ #include <linux/ktime.h>
+ #include <linux/power_supply.h>
++#include <linux/pci.h>
+ #include <linux/platform_device.h>
+ #include <linux/suspend.h>
+ #include <linux/rtc.h>
+@@ -3371,13 +3372,19 @@
+ }
+ 
+ /* -- Platform driver callbacks -- */
++/* Older Macs have the same ACPI IDs; they are driven by applesmc. */
++static const struct pci_device_id t2smc_t2_bridge[] = {
++	{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, 0x1801) },
++	{ }
++};
++
+ static int t2smc_probe(struct platform_device *pdev)
+ {
+ 	struct acpi_device *adev = ACPI_COMPANION(&pdev->dev);
+ 	struct t2smc_device *t2;
+ 	int ret;
+ 
+-	if (!adev)
++	if (!adev || !pci_dev_present(t2smc_t2_bridge))
+ 		return -ENODEV;
+ 
+ 	t2 = devm_kzalloc(&pdev->dev, sizeof(*t2), GFP_KERNEL);
+diff --git a/drivers/staging/t2-apple/Kconfig b/drivers/staging/t2-apple/Kconfig
+--- a/drivers/staging/t2-apple/Kconfig
++++ b/drivers/staging/t2-apple/Kconfig
+@@ -5,7 +5,6 @@
+ config T2SMC
+ 	tristate "Apple T2 SMC"
+ 	depends on HWMON && POWER_SUPPLY && RTC_CLASS && WATCHDOG_CORE
+-	depends on SENSORS_APPLESMC = n
+ 	help
+ 	  Expose fan, temperature, battery charge control and other SMC
+ 	  services on Apple T2 Macs. The module is called t2smc.

@@ -1,0 +1,34 @@
+From 00da98713defaaa8a21b17d96160141552193f2b Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Mon, 28 Sep 2026 08:47:01 +0000
+Subject: [PATCH] Integrate t2bce driver stack
+
+---
+ drivers/staging/Kconfig  | 2 ++
+ drivers/staging/Makefile | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/drivers/staging/Kconfig b/drivers/staging/Kconfig
+index 7c57f362f..9443e60a7 100644
+--- a/drivers/staging/Kconfig
++++ b/drivers/staging/Kconfig
+@@ -44,4 +44,6 @@ source "drivers/staging/vc04_services/Kconfig"
+ 
+ source "drivers/staging/axis-fifo/Kconfig"
+ 
++source "drivers/staging/t2bce/Kconfig"
++
+ endif # STAGING
+diff --git a/drivers/staging/Makefile b/drivers/staging/Makefile
+index f827853ad..9eb52d2d8 100644
+--- a/drivers/staging/Makefile
++++ b/drivers/staging/Makefile
+@@ -11,3 +11,4 @@ obj-$(CONFIG_MOST)		+= most/
+ obj-$(CONFIG_GREYBUS)		+= greybus/
+ obj-$(CONFIG_BCM2835_VCHIQ)	+= vc04_services/
+ obj-$(CONFIG_XIL_AXIS_FIFO)	+= axis-fifo/
++obj-$(CONFIG_T2BCE_CORE)		+= t2bce/
+-- 
+2.55.0
+

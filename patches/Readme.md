@@ -24,7 +24,7 @@ patches/ instead of force-applying it.
 | 2010 | local (r2, cyclops fix 2026-10-12) | vga_switcheroo: keep the boot-GPU guard where no gmux handler really arrives. Scopes the 2009 relaxation to T2 (Apple T2 bridge `106b:1801`, `apple_t2_present()`) and restores the upstream `pdev != vga_default_device()` guard elsewhere. Fixes Macmini5,1 (APP000B present, gmux non-functional) where i915 deferred forever: no `/dev/dri`, greetd skipped, headless with no error. |
 | 4001, 4003, 4004 | t2linux | Apple trackpad (asahi) and T2 trackpad support |
 | 5001 | t2linux | appletb-kbd: Fn double-press switches the default layer |
-| 5002 | t2linux (verbatim) | appletbdrm suspend/resume (touch bar stays alive across suspend) |
+| 5002 | t2linux | Held for provenance. Linux 7.3.10 includes appletbdrm suspend, resume and reset-resume. |
 | 6001 | t2linux | amd/pm: Navi14 0x0219 (5300M) boot fix |
 | 6002, 7001 | local, 7.3 ports (ec7085b) | amd/pm UCLK DPM defer on Apple 0218; i915 fbdev discards mismatched BIOS framebuffers |
 | 6003 | local (followup/driver-warning-fixes-20261008) | amd/pm: narrow `dev_warn_once` in `smu_v11_0_get_fan_speed_rpm()` for the Apple T2 panel Navi 14 IDs already handled by 6001 (106b:0219) and 6002 (106b:0218 rev 0x41 and 106b:0210 rev 0x43). CG_TACH_STATUS reads 0 by design on these IDs (no on-board fan PWM/tach; SMC owns chassis cooling). Other Navi 14 / non-Apple hardware keeps the upstream warning. Not in 7.3.0-2 or earlier builds. |
@@ -37,8 +37,12 @@ patches/ instead of force-applying it.
 | 9102 | local (cherry-picked from `fix/t2-quiet-benign-20261011`) | Bluetooth btbcm: identify BCM4364B3 (subver `0x3032`) and demote the `brcm/BCM.hcd` ROM-patchram miss to `pr_info` on the Apple-T2 DMI set. |
 | 9503 | local | brcmfmac: missing D3 ACK on BCM4377 T2 Macs |
 | 9504 | local | appletb-kbd: no nested runtime PM in PM callbacks |
-| 9506 | local (upstream fix pending) | brcmfmac: map the msgbuf RX packet IDs `DMA_BIDIRECTIONAL` again. Upstream `f0ba5fd51ff2` (v7.3-rc1) mapped them `DMA_FROM_DEVICE`; the BCM4364 firmware reads posted RX buffers, so with VT-d translation every read faulted ("PTE Read access is not set") and the firmware crash-looped. Verified on MacBookPro16,1 with `intel_iommu=on`: 0 faults in 15 min / 7.25 GB. Drop once upstream carries a fix. |
-| 9508 | local (followup/driver-warning-fixes-20261008) | platform/x86: asus-wmi: narrow `pr_warn` to `pr_debug` only on `-ENODEV` in `fan_curve_get_factory_default()`. Follows the spirit of upstream commit `9af7fddef448d649fa1332d86a14465a1d1fafe3` (Armandas Kvietkus, for-next) while keeping `pr_warn` for every non-ENODEV error so real WMI faults and the user-requested case 3 path remain visible. Resolves PEGASUS `asus_wmi: fan_curve_get_factory_default (0x00110032) failed: -19` boot noise. Not in 7.3.0-2 or earlier builds. |
+| 9506 | local | Held for provenance. Linux 7.3.10 maps brcmfmac RX packet IDs with `DMA_BIDIRECTIONAL`. |
+| 9508 | local (followup/driver-warning-fixes-20261008) | platform/x86: asus-wmi: narrow `pr_warn` to `pr_debug` only on `-ENODEV` in `fan_curve_get_factory_default()`. Follows the spirit of upstream commit `9af7fddef448d649fa1332d86a14465a1d1fafe3` (Armandas Kvietkus, for-next) while keeping `pr_warn` for every non-ENODEV error so real WMI faults and the user-requested case 3 path remain visible. Resolves LAPTOP-B `asus_wmi: fan_curve_get_factory_default (0x00110032) failed: -19` boot noise. Not in 7.3.0-2 or earlier builds. |
+| 9601 | KaiT2en | Apple T2 Thunderbolt runtime power and tunnel ordering links |
+| 9602 | local | Gate runtime D3 and harden PCI config access, firmware sequencing and teardown |
+| 9603 | local | Take over Titan Ridge root ports whose only PCIe port service is bandwidth control, and log why a matching port is left with pcieport |
+| 9604 | local | Bind t2smc only when the T2 bridge (106b:1801) is present and applesmc only when it is not, so both can be built and older Macs get fan control |
 
 Not applied:
 

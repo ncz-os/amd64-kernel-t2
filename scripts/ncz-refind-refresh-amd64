@@ -1,0 +1,588 @@
+#!/bin/bash
+# ncz-refind-refresh-amd64 — side-by-side kernel installs on the amd64 T2 rEFInd ESP.
+#
+# Companion of the meta-cix job mc-sidebyside-kernel-refind-addonly (per-version
+# packages, add-only refresh, explicit --promote).
+#
+# WHY THIS TOOL REPLACES THE OLD REFRESH
+# The previous generator wiped and regenerated the whole rEFInd menu on every
+# kernel install: it repointed Default, Console, Rescue/No-Accelerators and
+# Rescue Partition at the NEW kernel and relabelled the previous one
+# "RESCUE - <kver> known-good". LAPTOP-C and LAPTOP-A therefore booted the new
+# kernel after any reboot, including the 10 s timeout, before anyone had
+# proved it. This tool never does that.
+#
+#   ncz-refind-refresh-amd64 --add KVER      (default when called with no verb,
+#                                             and what the postinst hook does)
+#   ncz-refind-refresh-amd64 --promote KVER
+#   ncz-refind-refresh-amd64 --stage KVER    (what the postinst hook runs FIRST)
+#   ncz-refind-refresh-amd64 --stage --restage KVER
+#     (re-copies /boot's CURRENT initrd over a differing ESP one; explicit):
+#     refuses when the ESP has no initrd for KVER at all (stage first), when
+#     no menuentry loads KVER, or when /boot's initrd is missing/empty.
+#
+# --stage KVER (ADD-ONLY staging of the kernel files onto the ESP)
+#   The kernel packages install vmlinuz/initrd into /boot; nothing in dpkg
+#   puts them on the ESP, and the side-by-side boot needs them there. --stage
+#   copies $NCZ_BOOT/vmlinuz-KVER and initrd.img-KVER into $NCZ_BOOTDIR so
+#   that a following --add can find them. Add-only rules intact:
+#   a missing TARGET file is copied ONCE; a target that already exists and
+#   is IDENTICAL is a no-op (exit 0, nothing written); a target that exists
+#   and DIFFERS is refused (exit 1, nothing written) so an existing ESP
+#   kernel file is never overwritten or deleted. refind.conf is not read and
+#   efibootmgr is never called.
+#   The /boot source is required only when its ESP target is missing: a host
+#   already staged by this package's earlier dpkg passes passes --stage as a
+#   no-op instead of half-configuring the kernel package. Every refusal is
+#   decided BEFORE the first copy, so a refusal writes nothing at all.
+#
+# --stage --restage KVER (explicit resync of a GENERATED initrd)
+#   A later dracut run regenerates /boot/initrd.img-* without updating the ESP
+#   copy. --stage alone refuses a differing ESP initrd; --restage replaces
+#   ONLY the ESP initrd, and only when a menuentry already loads
+#   /vmlinuz-KVER (the extra boot choice must exist before its initrd is
+#   replaced). The kernel image is still never overwritten. Operator-run;
+#   the hooks never pass --restage.
+#
+# --promote KVER (explicit, operator-run, never automatic)
+#   Rewrites ONLY the default_selection line, to the title of the entry that
+#   loads KVER. Every other byte of refind.conf, every kernel file and the
+#   firmware boot entry (rEFInd is not reinstalled and efibootmgr is never
+#   called) stay untouched. If no entry loads KVER it refuses and writes
+#   nothing. The entry must already be added (--add).
+#
+# FAIL CLOSED: both verbs exit non-zero WITHOUT writing anything when the ESP
+# is not a mounted vfat ESP at the expected mountpoint, when the new kernel's
+# vmlinuz/initrd are missing from the ESP, and — always — when the old
+# known-good kernel files are missing (there would be no way back).
+#
+# The tool is host-agnostic; everything is overridable for the fake-ESP tests:
+#   NCZ_ESP       ESP mountpoint                    (default /boot/efi)
+#   NCZ_BOOT      running system's /boot            (default /boot)
+#   NCZ_CONF      refind.conf                       (default $NCZ_ESP/EFI/BOOT/refind.conf)
+#   NCZ_BOOTDIR   dpkg kernel dir                   (default $NCZ_ESP/boot)
+#                 A host that stages vmlinuz-*/initrd.img-* at the ESP ROOT
+#                 must set NCZ_BOOTDIR=$NCZ_ESP; see docs/KERNEL-SIDE-BY-SIDE.md.
+#   NCZ_ESCAPE_RE ER-escape token escaped out of the menu (default none)
+#   NCZ_FINDMNT   findmnt runner; the fake-ESP tests use a stub here, and the
+#                 mountpoint/vfat assertions themselves stay unmodified
+set -euo pipefail
+
+PROG=$(basename "$0")
+ESP=${NCZ_ESP:-/boot/efi}
+BOOTSRC=${NCZ_BOOT:-/boot}
+CONF=${NCZ_CONF:-$ESP/EFI/BOOT/refind.conf}
+BOOTDIR=${NCZ_BOOTDIR:-$ESP/boot}
+
+die() { echo "$PROG: ERROR: $*" >&2; exit 1; }
+say() { echo "$PROG: $*"; }
+
+usage() {
+    cat <<'EOF'
+usage: ncz-refind-refresh-amd64 --add KVER        (default; add-only)
+       ncz-refind-refresh-amd64 --promote KVER    (explicit default_selection switch)
+       ncz-refind-refresh-amd64 --stage KVER      (copy /boot vmlinuz/initrd onto the ESP; add-only)
+       ncz-refind-refresh-amd64 --stage --restage KVER  (re-sync a regenerated ESP initrd; explicit)
+KVER is the kernel release, e.g. 7.3.1-t2-ncz.
+EOF
+}
+
+valid_kver() {
+    # One plain-word check: every character must be a letter, digit, dot,
+    # underscore, plus or hyphen. That is exactly the kernel-release
+    # vocabulary (7.3.1-t2-ncz, 7.3.0-rc6-5-t2-edge-anfe-wunner-test) and
+    # nothing a shell, awk or grep would treat specially. A leading hyphen is
+    # refused so the value can never be read as an option, and a bare "-" or
+    # "+" is refused because it names no release.
+    case "$1" in
+        '' | - | + | -* | *..*) return 1 ;;
+    esac
+    case "$1" in
+        *[!A-Za-z0-9._+-]*) return 1 ;;
+    esac
+    return 0
+}
+
+# A menuentry title for --promote: short and free of every character that
+# could not survive being printed back into a refind.conf line (quote,
+# backslash, braces, dollar, backtick).
+valid_title() {
+    case "$1" in
+        '') return 1 ;;
+    esac
+    case "$1" in
+        *[\"\\{}\$]* | *"\`"*) return 1 ;;
+    esac
+    [ "$(printf '%s' "$1" | wc -c)" -le 128 ]
+}
+
+# The release of the kernel the host was booted with (uname -r), used as the
+# known-good that must survive. Overridable so the tests can prove the refusal.
+running_kver() {
+    if [ -n "${NCZ_KVER_CMD:-}" ]; then $NCZ_KVER_CMD; else uname -r; fi
+}
+
+# --- read-only helpers -----------------------------------------------------
+
+# The title named by the first default_selection line, read with a grammar that
+# MATCHES the one promote_entry() writes back: leading whitespace, the keyword,
+# a quoted title, then anything else on the line (a trailing comment, say).
+# Reading and rewriting therefore agree about what the line is. Prints the
+# title with no escape processing of any kind.
+default_selection_title() {
+    awk '
+        { line = $0; sub(/\r$/, "", line) }
+        !done && line ~ /^[[:space:]]*default_selection[[:space:]]*"/ {
+            s = line
+            sub(/^[[:space:]]*default_selection[[:space:]]*"/, "", s)
+            i = index(s, "\"")
+            if (i > 0) { print substr(s, 1, i - 1); done = 1 }
+        }
+    ' "$CONF"
+}
+
+# Root options and the rest of the cmdline of the Default entry: every token
+# of its options string except this host's ER-escape token, so a new entry
+# does not carry an NVMe/recovery escape that belongs to the Default entry
+# only. With no escape configured this returns the string unchanged.
+#
+# "The Default entry" is the menuentry whose title contains "(Default)" — the
+# NCZ-OS convention — or, failing that, the entry named by default_selection.
+# It is NOT simply the first menuentry in the file: copying the first block's
+# options would silently give the new kernel another entry's cmdline.
+#
+# The title is handed to awk through the ENVIRONMENT, never `awk -v want=...`:
+# awk escape-processes -v assignments, so a title containing a backslash escape
+# ("A\tB") would be transformed before the comparison and could equal a
+# DIFFERENT entry's title -- the new kernel would then be given another
+# entry's cmdline. ENVIRON[] is copied verbatim and is not escape-processed.
+default_options() {
+    local opts esc=${NCZ_ESCAPE_RE:-} want
+    want=$(default_selection_title)
+    opts=$(NCZ_WANT=$want awk '
+        BEGIN { want = ENVIRON["NCZ_WANT"] }
+        { sub(/\r$/, "") }
+        # Collect every menuentry as title + first options line, in order.
+        /^[[:space:]]*menuentry[[:space:]]*"/ {
+            if (seen == 1) store()
+            line = $0
+            sub(/^[[:space:]]*menuentry[[:space:]]*"/, "", line)
+            sub(/"[[:space:]]*\{.*$/, "", line)
+            title = line
+            opts = ""
+            seen = 1
+            next
+        }
+        seen == 1 && opts == "" && /^[[:space:]]*options[[:space:]]*"/ {
+            line = $0
+            sub(/^[[:space:]]*options[[:space:]]*"/, "", line)
+            sub(/"[[:space:]]*$/, "", line)
+            opts = line
+            next
+        }
+        function store() {
+            n++
+            titles[n] = title
+            options[n] = opts
+        }
+        END {
+            if (seen == 1) store()
+            # 1st choice: a title marked (Default).
+            for (i = 1; i <= n; i++)
+                if (titles[i] ~ /[(]Default[)]/ && options[i] != "") { print options[i]; exit }
+            # 2nd choice: the entry default_selection names.
+            for (i = 1; i <= n; i++)
+                if (want != "" && titles[i] == want && options[i] != "") { print options[i]; exit }
+        }
+    ' "$CONF" | head -1)
+    [ -n "$opts" ] || die "cannot find the Default entry's options string in $CONF"
+    if [ -n "$esc" ]; then
+        local tok out=""
+        for tok in $opts; do
+            case "$tok" in
+                "$esc" | "$esc"=*) ;;
+                *) out=${out:+$out }$tok ;;
+            esac
+        done
+        opts=$out
+    fi
+    printf '%s' "$opts"
+}
+
+# Title of a menuentry that loads the given kernel from the ESP. The loader
+# line may carry leading whitespace and trailing tokens.
+entry_title_for_loader() {
+    awk -v want="$1" '
+        { sub(/\r$/, "") }
+        function flush_local() { if (title != "" && loader == want) { print title; title = "" } }
+        /^[[:space:]]*menuentry[[:space:]]*"/ {
+            flush_local()
+            title = $0
+            sub(/^[[:space:]]*menuentry[[:space:]]*"/, "", title)
+            sub(/"[[:space:]]*\{.*$/, "", title)
+            loader = ""
+            next
+        }
+        /^[[:space:]]*loader[[:space:]]/ {
+            v = $0
+            sub(/^[[:space:]]*loader[[:space:]]*/, "", v)
+            sub(/[[:space:]]+.*$/, "", v)
+            loader = v
+            next
+        }
+        END { flush_last() }
+        function flush_last() { if (title != "" && loader == want) print title }
+    ' "$CONF" | head -1
+}
+
+entry_exists_for_loader() { [ -n "$(entry_title_for_loader "$1")" ]; }
+
+# The loader path of the menuentry with exactly this title, or empty.
+loader_for_title() {
+    awk -v want="$1" '
+        { sub(/\r$/, "") }
+        function flush_local() { if (title == want && loader != "") { print loader; found = 1 } }
+        /^[[:space:]]*menuentry[[:space:]]*"/ {
+            flush_local()
+            title = $0
+            sub(/^[[:space:]]*menuentry[[:space:]]*"/, "", title)
+            sub(/"[[:space:]]*\{.*$/, "", title)
+            loader = ""
+            next
+        }
+        /^[[:space:]]*loader[[:space:]]/ {
+            v = $0
+            sub(/^[[:space:]]*loader[[:space:]]*/, "", v)
+            sub(/[[:space:]]+.*$/, "", v)
+            loader = v
+            next
+        }
+        END { flush_last() ; if (found) exit 0; exit 1 }
+        function flush_last() { if (title == want && loader != "") { print loader; found = 1 } }
+    ' "$CONF" | head -1
+}
+
+# --- write guards (shared by both verbs) -----------------------------------
+
+# Nothing may be written unless the ESP is a real, mounted vfat ESP AT the
+# expected mountpoint (a plain directory called /boot/efi is not enough).
+# check_esp_mounted() carries that proof without reading refind.conf: --stage
+# must work on a first install, before any menu file exists. check_esp()
+# adds the conf requirement for --add/--promote.
+check_esp_mounted() {
+    [ -d "$ESP" ] || die "ESP $ESP does not exist; nothing written"
+    local fm=${NCZ_FINDMNT:-findmnt} mnt fstype
+    command -v "$fm" >/dev/null 2>&1 || command -v findmnt >/dev/null 2>&1 ||
+        die "findmnt not available; cannot prove $ESP is mounted; nothing written"
+    mnt=$($fm -r -n -o TARGET --target "$ESP" 2>/dev/null | head -1)
+    [ "$mnt" = "$ESP" ] || die "$ESP is not a mountpoint (findmnt reports '$mnt'); nothing written"
+    fstype=$($fm -r -n -o FSTYPE --target "$ESP" 2>/dev/null | head -1)
+    [ "$fstype" = vfat ] || die "$ESP is not a vfat ESP (findmnt reports '${fstype:-none}'); nothing written"
+}
+
+check_esp() {
+    check_esp_mounted
+    [ -f "$CONF" ] || die "$CONF not found; nothing written"
+}
+
+# The old known-good kernel must survive. Two different guarantees:
+#
+#   files  (always, both verbs): the running kernel's vmlinuz and initrd are on
+#          the ESP and non-empty, so there is something to boot back into.
+#   entry  (promote only): a menuentry loads that kernel. Adding a new kernel
+#          must NOT require it: on a host whose running kernel has no entry yet
+#          (first side-by-side install) the add has to succeed, because the
+#          parallel entry is what makes the old kernel selectable in the first
+#          place. Promotion is the irreversible step, so that is where the
+#          entry must already exist.
+check_known_good() {
+    local require_entry=${1:-files} old
+    case "$require_entry" in
+        entry | files) ;;
+        *) require_entry=files ;;
+    esac
+    old=$(running_kver)
+    valid_kver "$old" || die "cannot determine the running kernel release ('$old'); nothing written"
+    [ -f "$BOOTDIR/vmlinuz-$old" ] && [ -s "$BOOTDIR/vmlinuz-$old" ] ||
+        die "known-good kernel file $BOOTDIR/vmlinuz-$old is missing; nothing written"
+    [ -f "$BOOTDIR/initrd.img-$old" ] && [ -s "$BOOTDIR/initrd.img-$old" ] ||
+        die "known-good initrd $BOOTDIR/initrd.img-$old is missing; nothing written"
+    if [ "$require_entry" = entry ]; then
+        entry_exists_for_loader "/vmlinuz-$old" ||
+            die "$CONF has no menuentry loading /vmlinuz-$old (the known-good kernel); nothing written"
+    fi
+    if [ -f "$BOOTSRC/vmlinuz-$old" ]; then
+        say "known-good $old: $BOOTSRC/vmlinuz-$old intact"
+    else
+        say "known-good $old: $BOOTDIR/vmlinuz-$old + initrd.img-$old kept on the ESP"
+    fi
+}
+
+# The kernel being installed must already be on the ESP (the package shipped
+# it there); this tool never copies or deletes kernel files.
+check_new_files() {
+    local new=$1
+    valid_kver "$new" || die "invalid kernel release '$new'; nothing written"
+    [ -f "$BOOTDIR/vmlinuz-$new" ] && [ -s "$BOOTDIR/vmlinuz-$new" ] ||
+        die "new kernel file $BOOTDIR/vmlinuz-$new is not on the ESP; nothing written"
+    [ -f "$BOOTDIR/initrd.img-$new" ] && [ -s "$BOOTDIR/initrd.img-$new" ] ||
+        die "new initrd $BOOTDIR/initrd.img-$new is not on the ESP; nothing written"
+}
+
+# --- verbs -----------------------------------------------------------------
+
+# Copy one /boot file onto the ESP under the add-only target rules the entry
+# rules below already honour: create once, verify an identical duplicate,
+# refuse anything that exists and differs. Prints what it did (or why not).
+copy_once() { # copy_once <src> <dst> <what>
+    local src=$1 dst=$2 what=$3
+    if [ -e "$dst" ]; then
+        cmp -s "$src" "$dst" ||
+            die "ESP $what $dst already exists and differs from $src; refusing to overwrite; nothing written"
+        say "stage: $dst already present and identical; nothing to copy"
+        return 0
+    fi
+    cp -p "$src" "$dst" || die "cannot copy $src to $dst; nothing written"
+    say "stage: copied $src -> $dst"
+}
+
+stage_files() {
+    local kver=$1 restage=${2:-0} entry
+    local srcimg=$BOOTSRC/vmlinuz-$kver srcinit=$BOOTSRC/initrd.img-$kver
+    local dstimg=$BOOTDIR/vmlinuz-$kver dstinit=$BOOTDIR/initrd.img-$kver
+    valid_kver "$kver" || die "invalid kernel release '$kver'; nothing written"
+    check_esp_mounted
+    [ -d "$BOOTDIR" ] || die "ESP kernel dir $BOOTDIR does not exist; nothing written"
+
+    # A /boot source is only needed when its ESP target is missing. Earlier
+    # dpkg passes of this package put the kernel files straight onto the ESP,
+    # so a host may be fully staged already; failing closed on a missing
+    # source there would half-configure a package whose boot state is fine.
+    # An existing ESP target is never rewritten whatever the source state.
+    if [ ! -s "$srcimg" ] && [ ! -s "$dstimg" ]; then
+        die "source kernel file $srcimg is missing and none is staged on the ESP; nothing written"
+    fi
+    if [ ! -s "$srcinit" ] && [ ! -s "$dstinit" ]; then
+        die "source initrd $srcinit is missing and none is staged on the ESP; nothing written"
+    fi
+
+    # All-or-nothing: every refusal is decided BEFORE the first copy, so a
+    # refusal leaves the ESP byte-identical. A staged kernel image is never
+    # overwritten, with or without --restage.
+    if [ -e "$dstimg" ] && [ -s "$srcimg" ] &&
+        { [ ! -s "$dstimg" ] || ! cmp -s "$srcimg" "$dstimg"; }; then
+        die "ESP kernel image $dstimg already exists and differs from $srcimg; refusing to overwrite; nothing written"
+    fi
+    if [ "$restage" -eq 0 ] && [ -e "$dstinit" ] && [ -s "$srcinit" ] &&
+        { [ ! -s "$dstinit" ] || ! cmp -s "$srcinit" "$dstinit"; }; then
+        die "ESP initrd $dstinit exists and differs from $srcinit (dracut regenerated it?); re-sync explicitly with: $PROG --stage --restage $kver; nothing written"
+    fi
+
+    # --restage is the dracut-resync of an INSTALLED entry, never a way to
+    # establish one: the extra boot choice must exist first, and a resync
+    # without a real /boot initrd has nothing to re-sync from.
+    if [ "$restage" -eq 1 ]; then
+        [ -f "$CONF" ] || die "$CONF not found; --restage cannot resolve the kernel's menu entry; nothing written"
+        [ -s "$srcinit" ] || die "no $srcinit to re-sync from; --restage refused; nothing written"
+        [ -e "$dstinit" ] || die "no $dstinit to replace; --restage creates nothing (stage it first); nothing written"
+        entry=$(entry_title_for_loader "/vmlinuz-$kver")
+        [ -n "$entry" ] ||
+            die "no menuentry loads /vmlinuz-$kver; --restage refused (add it first); nothing written"
+    fi
+
+    # The decisions held above: copy only what is actually missing.
+    if [ -s "$dstimg" ]; then
+        say "stage: kernel image for $kver already staged at $dstimg; nothing to copy"
+    else
+        cp -p "$srcimg" "$dstimg" || die "cannot copy $srcimg to $dstimg; nothing written"
+        say "stage: copied $srcimg -> $dstimg"
+    fi
+    if [ -s "$dstinit" ]; then
+        if [ "$restage" -eq 1 ] && ! cmp -s "$srcinit" "$dstinit"; then
+            cp -p "$srcinit" "$dstinit" ||
+                die "cannot copy $srcinit to $dstinit; ESP initrd NOT replaced, kernel image state above holds"
+            say "restage: replaced $dstinit with the current /boot initrd (menu entry untouched)"
+        else
+            say "stage: initrd for $kver already staged at $dstinit; nothing to copy"
+        fi
+    elif [ -s "$srcinit" ]; then
+        cp -p "$srcinit" "$dstinit" || die "cannot copy $srcinit to $dstinit; nothing written"
+        say "stage: copied $srcinit -> $dstinit"
+    else
+        die "source initrd $srcinit is missing; nothing written"
+    fi
+}
+
+add_entry() {
+    local kver=$1 title opts tmp
+    # Validate the release first: it is interpolated into the loader path, the
+    # initrd path and the generated menu title, so no bad byte may get through.
+    valid_kver "$kver" || die "invalid kernel release '$kver'; nothing written"
+    title="NCZ-OS amd64 - $kver (side-by-side)"
+    valid_title "$title" || die "generated title is not usable as a menu title; nothing written"
+    check_esp
+    check_new_files "$kver"
+    check_known_good files
+
+    if entry_exists_for_loader "/vmlinuz-$kver"; then
+        say "add-only: entry for $kver already present; nothing written"
+        return 0
+    fi
+
+    # Anchored at the start of a line: the same text may legitimately appear on
+    # a default_selection line written by an earlier --promote.
+    grep -qF "menuentry \"$title\" {" "$CONF" && die "title '$title' already used; nothing written"
+    opts=$(default_options)
+
+    tmp=$(mktemp "$(dirname "$CONF")/.refind.conf.XXXXXX") || die "cannot create a temp file beside $CONF"
+    # shellcheck disable=SC2064  # expand now: a stale trap must not remove a later file
+    trap "rm -f '$tmp'" EXIT
+    cp -p "$CONF" "$tmp"
+    # The file is copied byte for byte; only a missing final newline and, if
+    # needed, one separator blank line are prepended to the new entry.
+    [ -z "$(tail -n 1 "$CONF")" ] || echo "" >>"$tmp"
+    {
+        echo "menuentry \"$title\" {"
+        echo "    loader  /vmlinuz-$kver"
+        echo "    icon    ncz.png"
+        echo "    initrd  /initrd.img-$kver"
+        echo "    options \"$opts\""
+        echo "}"
+    } >>"$tmp"
+    mv -f "$tmp" "$CONF"
+    trap - EXIT
+    say "add-only: added entry \"$title\" (default_selection and all existing entries unchanged)"
+}
+
+promote_entry() {
+    local kver=$1 title tmp current loader
+    # Validate the argument BEFORE it is interpolated into a loader path: an
+    # unvalidated value would otherwise become a /vmlinuz-<junk> path and be
+    # looked up in the awk patterns. Accepted forms are the kernel release, or
+    # the exact title of an existing entry (the documented flow:
+    # --promote "NCZ-OS amd64 - <KVER> (side-by-side)", the title rEFInd shows
+    # after booting the new kernel).
+    if ! valid_kver "$kver" && ! valid_title "$kver"; then
+        die "invalid kernel release or menu title '$kver'; nothing written"
+    fi
+    check_esp
+
+    # Resolve the entry first: a bare KVER names /vmlinuz-KVER, a title names
+    # whatever loader that entry carries. File checks then run against the
+    # resolved release, never against the raw argument.
+    loader=/vmlinuz-$kver
+    title=$(entry_title_for_loader "$loader")
+    if [ -z "$title" ] && [ "$(printf '%s' "$kver" | wc -w)" -gt 1 ]; then
+        title=$kver
+        loader=$(loader_for_title "$title")
+    fi
+    if [ -z "$title" ] && [ "$kver" = "$(running_kver)" ]; then
+        # Still the known-good problem: nothing loads the kernel that must
+        # stay bootable, so say so instead of a generic "add it first".
+        die "no menuentry loads /vmlinuz-$kver (the known-good kernel); nothing written"
+    fi
+    [ -n "$title" ] || die "no menuentry loads /vmlinuz-$kver; add it first (--add $kver); nothing written"
+    [ -n "$loader" ] || die "no menuentry titled '$title' loads a kernel; nothing written"
+    kver=${loader#/vmlinuz-}
+    valid_kver "$kver" || die "entry titled '$title' has an unusable loader '$loader'; nothing written"
+    check_new_files "$kver"
+    check_known_good entry
+    current=$(default_selection_title)
+    if [ "$current" = "$title" ]; then
+        say "promote: default_selection is already \"$title\"; nothing written"
+        return 0
+    fi
+
+    tmp=$(mktemp "$(dirname "$CONF")/.refind.conf.XXXXXX") || die "cannot create a temp file beside $CONF"
+    # shellcheck disable=SC2064  # expand now
+    trap "rm -f '$tmp'" EXIT
+    # The ONLY transformation: the quoted title on the first default_selection
+    # line. Every other line is written back VERBATIM, together with its own
+    # line terminator (LF or CRLF), so "all other bytes unchanged" holds
+    # literally. Content after the closing quote on the rewritten line (a
+    # trailing comment, say) is preserved too -- the read grammar above and
+    # this write grammar agree about what the line is.
+    #
+    # The file is read as ONE record (RS="^$") and split here, because awk's
+    # default record splitting discards each line's terminator and would turn
+    # a CRLF file into LF. The title arrives through ENVIRON, never -v, so awk
+    # cannot escape-process an operator-supplied string.
+    #
+    # awk exits 3 specifically when no default_selection line matched; any
+    # other non-zero status, or an empty result, is a write we must not keep.
+    local rc=0
+    NCZ_TITLE=$title awk '
+        BEGIN { title = ENVIRON["NCZ_TITLE"]; RS = "^$" }
+        {
+            whole = $0; out = ""; done = 0
+            n = length(whole); start = 1
+            while (start <= n) {
+                p = index(substr(whole, start), "\n")
+                if (p == 0) { raw = substr(whole, start); start = n + 1 }
+                else { raw = substr(whole, start, p); start += p }
+                body = raw; eol = ""
+                if (body ~ /\r\n$/) { eol = "\r\n"; sub(/\r\n$/, "", body) }
+                else if (body ~ /\n$/) { eol = "\n"; sub(/\n$/, "", body) }
+                bare = body
+                sub(/\r$/, "", bare)
+                if (!done) {
+                    m = match(bare, /^[[:space:]]*default_selection[[:space:]]*"/)
+                    if (m > 0) {
+                        prefix = substr(bare, 1, RLENGTH)
+                        rest = substr(bare, RLENGTH + 1)
+                        i = index(rest, "\"")
+                        if (i > 0) {
+                            tail = substr(rest, i + 1)
+                            out = out prefix title "\"" tail eol
+                            done = 1
+                            continue
+                        }
+                    }
+                }
+                out = out raw
+            }
+            printf "%s", out
+            if (!done) exit 3
+        }
+    ' "$CONF" >"$tmp" || rc=$?
+    if [ "$rc" -ne 0 ] || [ ! -s "$tmp" ]; then
+        rm -f "$tmp"
+        trap - EXIT
+        [ "$rc" -eq 3 ] && die "no default_selection line in $CONF; nothing written"
+        die "rewriting $CONF failed (awk status $rc); nothing written"
+    fi
+    mv -f "$tmp" "$CONF"
+    trap - EXIT
+    say "promote: default_selection -> \"$title\"; all other entries and files unchanged"
+}
+
+# --- main ------------------------------------------------------------------
+
+command=${1:-}
+kver=""
+restage=0
+case "$command" in
+    --add | --promote) [ $# -eq 2 ] || { usage >&2; exit 2; }; kver=$2 ;;
+    --stage)
+        if [ $# -ge 2 ] && [ "$2" = "--restage" ]; then restage=1; else restage=0; fi
+        if [ "$restage" -eq 1 ]; then
+            [ $# -eq 3 ] || { usage >&2; exit 2; }
+            kver=$3
+        else
+            [ $# -eq 2 ] || { usage >&2; exit 2; }
+            kver=$2
+        fi
+        [ -n "$kver" ] || { usage >&2; exit 2; }
+        ;;
+    -h | --help | help) usage; exit 0 ;;
+    --*) usage >&2; exit 2 ;;
+    */*|*..*|-*|*[[:space:]]*) usage >&2; exit 2 ;;   # a bare KVER means --add
+    "") usage >&2; exit 2 ;;
+    *) command=--add; [ $# -eq 1 ] || { usage >&2; exit 2; }; kver=$1 ;;
+esac
+
+case "$command" in
+    --add) [ "$restage" -eq 0 ] || { usage >&2; exit 2; }; add_entry "$kver" ;;
+    --stage) stage_files "$kver" "$restage" ;;
+    --promote) [ "$restage" -eq 0 ] || { usage >&2; exit 2; }; promote_entry "$kver" ;;
+esac

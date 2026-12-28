@@ -340,7 +340,7 @@ check_dkms() {
         return
     fi
     local missing=()
-    for m in t2smc t2gmux t2smp t2thunderbolt; do
+    for m in t2smc t2gmux t2smp; do
         if ! printf '%s\n' "$out" | awk -v m="$m" -v k="$kver" -F',' '
                 $1 ~ ("^" m "/") {
                     kk=$2; gsub(/^[ \t]+|[ \t]+$/, "", kk)
@@ -351,7 +351,7 @@ check_dkms() {
         fi
     done
     if [ "${#missing[@]}" -eq 0 ]; then
-        record PASS dkms-install "t2smc t2gmux t2smp t2thunderbolt installed for $kver"
+        record PASS dkms-install "t2smc t2gmux t2smp installed for $kver"
     else
         record FAIL dkms-install "not installed for $kver: ${missing[*]}"
     fi
@@ -360,11 +360,11 @@ check_dkms() {
         record SKIP dkms-loaded "cannot list loaded modules"
     else
         local unloaded=()
-        for m in t2smc t2gmux t2smp t2thunderbolt; do
+        for m in t2smc t2gmux t2smp; do
             has_mod "$m" || unloaded+=("$m")
         done
         if [ "${#unloaded[@]}" -eq 0 ]; then
-            record PASS dkms-loaded "all four DKMS modules loaded"
+            record PASS dkms-loaded "all three DKMS modules loaded"
         else
             record WARN dkms-loaded "installed but not loaded: ${unloaded[*]}"
         fi

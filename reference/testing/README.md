@@ -9,7 +9,7 @@ binutils 2.44, pahole 1.30) the shipping reference was derived with.
 
 ## `config-7.3.0-rc6-5-t2-edge-anfe-wunner-test`
 
-Generated, not hand-edited, on **ACHILLES** from the **clean** baseline
+Generated, not hand-edited, on **WORKER-A** from the **clean** baseline
 `3ceb99c9ce1c312de34b593bbdcc7bb3d07399a9` (`git archive`, committed tree only,
 no dirty packaging) with the unchanged baseline `build.sh T2_CONFIG_ONLY=1`
 inside an owned pinned-Forky container, `KERNEL_REF=v7.3-rc6`

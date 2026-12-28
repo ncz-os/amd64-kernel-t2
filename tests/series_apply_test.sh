@@ -110,7 +110,7 @@ check "ANFE handling preserved (rc7+Wunner+9011 keep upstream aer.c)" \
 check "Wunner 79c168e2aa95 false-alarm guard present (rc7 base)" "yes" \
   "$([ "$(cnt 'regs->cor_status & ~regs->cor_mask' drivers/pci/pcie/aer.c)" -ge 1 ] && echo yes || echo no)"
 check "Wunner 79c168e2aa95 err gate in recursion path" "yes" \
-  "$([ "$(cnt 'if (err)' drivers/pci/pcie/aer.c)" -ge 1 ] || [ "$(cnt 'if (pdev && err)' drivers/pci/pcie/aer.c)" -ge 1 ] && echo yes || echo no)"
+  "$([ "$(cnt 'if (err)' drivers/pci/pcie/aer.c)" -ge 1 ] && echo yes || echo no)"
 
 if [[ "${SERIES}" == flat ]]; then
 # 9013 DPC: stop advertising the DPC service on ports without an AER capability.
