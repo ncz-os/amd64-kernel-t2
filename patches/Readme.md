@@ -38,7 +38,11 @@ patches/ instead of force-applying it.
 | 9503 | local | brcmfmac: missing D3 ACK on BCM4377 T2 Macs |
 | 9504 | local | appletb-kbd: no nested runtime PM in PM callbacks |
 | 9506 | local (upstream fix pending) | brcmfmac: map the msgbuf RX packet IDs `DMA_BIDIRECTIONAL` again. Upstream `f0ba5fd51ff2` (v7.3-rc1) mapped them `DMA_FROM_DEVICE`; the BCM4364 firmware reads posted RX buffers, so with VT-d translation every read faulted ("PTE Read access is not set") and the firmware crash-looped. Verified on MacBookPro16,1 with `intel_iommu=on`: 0 faults in 15 min / 7.25 GB. Drop once upstream carries a fix. |
-| 9508 | local (followup/driver-warning-fixes-20261008) | platform/x86: asus-wmi: narrow `pr_warn` to `pr_debug` only on `-ENODEV` in `fan_curve_get_factory_default()`. Follows the spirit of upstream commit `9af7fddef448d649fa1332d86a14465a1d1fafe3` (Armandas Kvietkus, for-next) while keeping `pr_warn` for every non-ENODEV error so real WMI faults and the user-requested case 3 path remain visible. Resolves PEGASUS `asus_wmi: fan_curve_get_factory_default (0x00110032) failed: -19` boot noise. Not in 7.3.0-2 or earlier builds. |
+| 9508 | local (followup/driver-warning-fixes-20261008) | platform/x86: asus-wmi: narrow `pr_warn` to `pr_debug` only on `-ENODEV` in `fan_curve_get_factory_default()`. Follows the spirit of upstream commit `9af7fddef448d649fa1332d86a14465a1d1fafe3` (Armandas Kvietkus, for-next) while keeping `pr_warn` for every non-ENODEV error so real WMI faults and the user-requested case 3 path remain visible. Resolves LAPTOP-B `asus_wmi: fan_curve_get_factory_default (0x00110032) failed: -19` boot noise. Not in 7.3.0-2 or earlier builds. |
+| 9601 | KaiT2en | Apple T2 Thunderbolt runtime power and tunnel ordering links |
+| 9602 | local | Gate runtime D3 and harden PCI config access, firmware sequencing and teardown |
+| 9603 | local | Take over Titan Ridge root ports whose only PCIe port service is bandwidth control, and log why a matching port is left with pcieport |
+| 9604 | local | Bind t2smc only when the T2 bridge (106b:1801) is present and applesmc only when it is not, so both can be built and older Macs get fan control |
 
 Not applied:
 

@@ -1,7 +1,7 @@
 # patches/7.4 on v7.4-rc3 (2026-11-18T19:02:30Z)
 
 - kernel: v7.4-rc3 = aebb7274476403040d582c61478df8f4a7bf9cd3
-- packaging base: hv/lane-a-t2-wunner-aer-20261118 = 05b804d3826cd46ecb6db9420766088f25c78e1e
+- packaging base: t2-wunner-aer-20261118 = 05b804d3826cd46ecb6db9420766088f25c78e1e
 - apply: series order, patch -p1 -F0 (as build.sh)
 - produced series: 32 entries (32 evaluated, 0 dropped as upstreamed), patch_list_sha256 e70ab80e147c4050355efa68b16aa3e6046fb481fc1b0a0625ec3e94aa112db0
 

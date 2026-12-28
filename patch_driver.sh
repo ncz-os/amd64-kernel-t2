@@ -9,10 +9,6 @@ T2_PATCHES_GIT_URL=https://github.com/t2linux/linux-t2-patches.git
 T2_PATCHES_BRANCH_NAME=main
 T2_PATCHES_COMMIT_HASH=HEAD
 
-# Repo commit whose 6002 carries the stable-line preimage (the local tip carries
-# the later rc4 rebase, which does not apply to a 7.2.x tree).
-STABLE_6002_REPO_COMMIT=16ce6145ac6e603e0bf64fdda57adcdbeb36c1c5
-
 rm -rf "${BUILD_PATH}"
 mkdir -p "${BUILD_PATH}"
 cd "${BUILD_PATH}" || exit
@@ -29,30 +25,17 @@ git checkout ${T2_PATCHES_COMMIT_HASH}
 #                          is the loop input, i.e. the "upstream" series.
 #   ${WORKING_PATH}/patches - this repo's own patches/, copied in by build.sh
 #                          before this script runs.  This is the "local
-#                          overlay" and holds the 7.3-rc4/rc5 line's variants.
+#                          overlay"; a local file always wins over upstream.
 #
 # `${file}` below is always a path under UPSTREAM_PATCHES_DIR, so copying it into
 # WORKING_PATH genuinely replaces a local overlay with the upstream version.  It
 # is not a self-copy.
 UPSTREAM_PATCHES_DIR="${BUILD_PATH}/linux-mbp-arch"
 
-# True for the whole 7.2 stable series, so the two rules below keep applying as
-# the line advances (7.2.10, 7.2.11, ...) instead of silently reverting to the
-# local rc4/rc5 overlays the moment the point release changes.
-case "${KERNEL_VERSION}" in
-  7.2 | 7.2.*) STABLE_SERIES=1 ;;
-  *) STABLE_SERIES=0 ;;
-esac
-
-# 6002 was rebased for rc4 after the stable version was committed.  Restore
-# the stable preimage when building the 7.2.x stable line; the change itself is
-# still needed there.
-if [[ "${STABLE_SERIES}" == 1 ]]; then
-  git -C "${REPO_PATH}" show \
-    "${STABLE_6002_REPO_COMMIT}:patches/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch" \
-    >"${WORKING_PATH}/patches/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch"
-  echo '==> Selected stable v7.2.x overlay for 6002'
-fi
+# NCZ-OS ships one kernel series (7.3, operator decision 2026-10-05).  The
+# former 7.2.x stable-series rules (6002 preimage restore, 300x/7001 refresh
+# from upstream) were retired with the 7.2 line; this file's git history has
+# them if a 7.2 tree ever has to be rebuilt.
 
 while IFS= read -r file; do
   case "${file##*/}" in
@@ -67,7 +50,7 @@ while IFS= read -r file; do
       #
       # applesmc never actually bound on our hardware: there was no
       # applesmc.768 platform device even on a healthy 7.2.8 boot, so we had no
-      # fan, temperature, power or battery telemetry at all. Measured on build-host
+      # fan, temperature, power or battery telemetry at all. Measured on LAPTOP-A
       # 2026-09-28, t2smc initialises with keys=1164 fans=2 temps=50 power=62,
       # attaches charge control to BAT0 and registers an RTC.
       #
@@ -78,18 +61,6 @@ while IFS= read -r file; do
       continue
       ;;
   esac
-  # The 7.2.x stable line needs upstream's coherent AppleSMC series, including
-  # the refreshed 3001 preimage with the stable backlight-workqueue cleanup.
-  # The local 3001-3009 overlays are the separate rc4/rc5 port and must stay
-  # together, so they are NOT usable on a stable tree.  Copy the upstream file
-  # (from UPSTREAM_PATCHES_DIR) over whatever the local overlay put in place.
-  if [[ "${STABLE_SERIES}" == 1 && \
-    ("${file##*/}" == 300*.patch || "${file##*/}" == 7001-*.patch) ]]; then
-    echo "==> Refreshing ${file##*/} from upstream for ${KERNEL_VERSION}"
-    cp -fv "${UPSTREAM_PATCHES_DIR}/${file##*/}" \
-      "${WORKING_PATH}/patches/${file##*/}"
-    continue
-  fi
   if [[ -e "${WORKING_PATH}/patches/${file##*/}" ]]; then
     echo "==> Keeping local overlay ${file##*/}"
     continue

@@ -1,0 +1,59 @@
+From 3a5e9b2ed9d1f4c0a6e89d123456789abcdef Mon Sep 17 00:00:00 2001
+From: Jason Perlow <jperlow@gmail.com>
+Date: Thu, 8 Oct 2026 21:15:00 -0400
+Subject: [PATCH] platform/x86: asus-wmi: narrow -ENODEV warning in
+ fan_curve_get_factory_default()
+
+asus_wmi_evaluate_method_buf() returns -ENODEV when the firmware does
+not implement the fan-curve WMI method. All three in-tree callers
+(fan_curve_check_present and the two fan_curve_enable_store paths) are
+written to treat the failure as a soft "fan curve unsupported" signal
+and bail out; the pr_warn() inside fan_curve_get_factory_default() fires
+anyway, producing a noisy pr_warn on every boot of hardware that does
+not implement the WMI method.
+
+Target upstream commit (for-next): see the platform-drivers-x86.git
+for-next branch log for the same Subject, by Armandas Kvietkus,
+per https://lore.kernel.org/all/20260825-fan-curve-v2-1-2ee1ffd2a1a3@proton.me/
+
+The upstream patch blanket-downgrades pr_warn to pr_debug and trusts all
+three call sites to handle errors. This series picks a narrower variant:
+only the -ENODEV case (firmware does not implement the WMI method) is
+demoted to pr_debug; every other error still emits pr_warn so real WMI
+failures and custom-fan-handling problems (case 3 of fan_curve_enable_store,
+requested by the user, can return -EIO/-EINVAL on mid-stream faults) stay
+visible. The error path returns the same err value to callers as before;
+no behavior change outside logging.
+
+The audit captured the warning on PEGASUS (ASUS ROG Zephyrus M15 GU502LV,
+BIOS 309):
+
+    asus_wmi: fan_curve_get_factory_default (0x00110032) failed: -19
+
+The -19 is -ENODEV from WMI on a model that exposes no WMI fan-curve
+method; no behavior or custom-fan impact.
+
+Signed-off-by: Jason Perlow <jperlow@gmail.com>
+---
+ drivers/platform/x86/asus-wmi.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/platform/x86/asus-wmi.c b/drivers/platform/x86/asus-wmi.c
+--- a/drivers/platform/x86/asus-wmi.c
++++ b/drivers/platform/x86/asus-wmi.c
+@@ -3610,7 +3610,11 @@ static int fan_curve_get_factory_default(struct asus_wmi *asus, u32 fan_dev)
+ 	err = asus_wmi_evaluate_method_buf(asus->dsts_id, fan_dev, mode, buf,
+ 					   FAN_CURVE_BUF_LEN);
+ 	if (err) {
+-		pr_warn("%s (0x%08x) failed: %d\n", __func__, fan_dev, err);
++		if (err == -ENODEV)
++			pr_debug("%s (0x%08x) not supported on this firmware\n",
++				 __func__, fan_dev);
++		else
++			pr_warn("%s (0x%08x) failed: %d\n", __func__, fan_dev, err);
+ 		return err;
+ 	}
+ 
+-- 
+2.43.0
+

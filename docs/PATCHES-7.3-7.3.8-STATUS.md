@@ -1,7 +1,7 @@
 # patches/7.3 on v7.3.8 (2026-12-06T16:15:28Z)
 
 - kernel: v7.3.8 = 5c986616994475d0e5f56f22dfddd2fadcd2c07b
-- packaging base: origin/hv/lane-a-t2-737-port-20261130 = 0e725fe34c3ca883ef4c75c06f6781dfffc1bd60
+- packaging base: t2-737-port-20261130 = 0e725fe34c3ca883ef4c75c06f6781dfffc1bd60
 - apply: series order, patch -p1 -F0 (as build.sh)
 - produced series: 31 entries (31 evaluated, 0 dropped as upstreamed), patch_list_sha256 28d3a5836702fac73555b5ad21ce1d57d2b1e7b79202d565b1ccc6857973e019
 

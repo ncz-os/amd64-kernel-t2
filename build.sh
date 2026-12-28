@@ -59,7 +59,7 @@ apt-get install -y lsb-release
 #   T2_SERIES          which patch line to apply (scripts/t2-series.sh). Default:
 #                      follow the cloned kernel, i.e. <major.minor> when
 #                      patches/<major.minor>/series exists (7.4), otherwise
-#                      "flat" = patches/*.patch, the unchanged 7.3.x line.
+#                      "flat" = patches/*.patch, the 7.3.x line.
 #                      7.4-rc1 build: KERNEL_VERSION=7.4-rc1 KERNEL_REF=v7.4-rc1
 #                      REQUIRE_PRERELEASE=1 and the torvalds tree (or a
 #                      file:// mirror carrying the tag) as KERNEL_REPOSITORY.
@@ -105,7 +105,7 @@ echo "CPU threads: $(nproc --all)"
 grep 'model name' /proc/cpuinfo | uniq
 
 get_next_version () {
-  echo "$PKGREL"
+  echo $PKGREL
 }
 
 ### Clean up
@@ -117,8 +117,8 @@ rm -rf "${KERNEL_PATH}"
 
 ### Dependencies
 apt-get install -y build-essential fakeroot libncurses-dev bison flex libssl-dev libelf-dev \
-  openssl dkms libudev-dev libpci-dev libiberty-dev autoconf wget xz-utils git \
-  libcap-dev bc rsync cpio debhelper kernel-wedge curl gawk dwarves zstd python3 libdw-dev
+  openssl libudev-dev libpci-dev libiberty-dev autoconf wget xz-utils git \
+  libcap-dev bc rsync cpio debhelper kernel-wedge curl gawk dwarves zstd python3 libdw-dev kmod
 
 ### get Kernel and Drivers
 if [[ ${KERNEL_REPOSITORY} = file://* ]]; then
@@ -186,7 +186,7 @@ grep -qF 'zalloc_cpumask_var' "${REPO_PATH}"/patches/9001-*.patch || {
 }
 
 # Resolve the patch line for the cloned kernel (flat = 7.3.x, 7.4 = series).
-# shellcheck source=scripts/t2-series.sh disable=SC1091
+# shellcheck source=scripts/t2-series.sh
 . "${REPO_PATH}/scripts/t2-series.sh"
 KERNEL_SOURCE_VERSION=$(make -s kernelversion)
 T2_SERIES="${T2_SERIES:-$(t2_series_for_kernel "${WORKING_PATH}/patches" "${KERNEL_SOURCE_VERSION}")}"
@@ -204,14 +204,14 @@ fi
 # 9001 with the zalloc fix are in the series; 9010 and 9011 are not.
 series_has() { printf '%s\n' "${SERIES_FILES[@]}" | grep -q "/$1-[^/]*\.patch\$"; }
 series_file() { printf '%s\n' "${SERIES_FILES[@]}" | grep "/$1-[^/]*\.patch\$" | head -n 1; }
-if ! { series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)"; }; then
+series_has 2010 && grep -qF 'apple_t2_present' "$(series_file 2010)" || {
   echo "ERROR: series ${T2_SERIES} lacks 2010 with the apple_t2_present() T2 scoping" >&2
   exit 1
-fi
-if ! { series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)"; }; then
+}
+series_has 9001 && grep -qF 'zalloc_cpumask_var' "$(series_file 9001)" || {
   echo "ERROR: series ${T2_SERIES} lacks 9001 with the zalloc_cpumask_var fix" >&2
   exit 1
-fi
+}
 for n in 9010 9011; do
   if series_has "${n}"; then
     echo "ERROR: series ${T2_SERIES} contains ${n}; it must not be applied on this line" >&2
@@ -298,11 +298,21 @@ cp -v "${WORKING_PATH}/templates/default-config-${CONFIG}" "${KERNEL_PATH}/.conf
 ./scripts/config --module CONFIG_T2BCE_AUDIO
 ./scripts/config --module CONFIG_T2BCE_DMA
 ./scripts/config --module CONFIG_T2BCE_AVE
+./scripts/config --module CONFIG_T2SMC
+./scripts/config --module CONFIG_T2GMUX
+./scripts/config --module CONFIG_USB4
+# T2 Macs use t2smc; older Macs use applesmc. Patch 9604 keeps them apart.
+./scripts/config --module CONFIG_SENSORS_APPLESMC
+./scripts/config --disable CONFIG_APPLE_GMUX
 # brcmfmac: with BRCM_TRACING=y, brcmf_info() is compiled as brcmf_err(), so
 # routine lines ("using brcm/... for chip", "TxCap blob found", "Firmware:
 # BCM4364/4 ...") land at KERN_ERR every boot. The ubuntu template turns it
 # on; the shipped 7.3.0 configs (reference/shipping) had it off.
 ./scripts/config --disable CONFIG_BRCM_TRACING
+# drm_panic: the qr_code screen needs DRM_PANIC_SCREEN_QR_CODE (Rust), which
+# this build does not enable; the kernel then warns at boot and falls back to
+# "user". Set "user" directly.
+./scripts/config --set-str DRM_PANIC_SCREEN user
 #./scripts/config --module CONFIG_MFD_MACSMC
 #./scripts/config --module CONFIG_MFD_MACSMC_CORE
 #./scripts/config --module CONFIG_MACSMC_RTKIT
@@ -316,28 +326,32 @@ cp -v "${WORKING_PATH}/templates/default-config-${CONFIG}" "${KERNEL_PATH}/.conf
 #./scripts/config --module CONFIG_RTC_DRV_MACSMC
 #./scripts/config --module CONFIG_MACSMC_POWER
 #./scripts/config --enable CONFIG_APPLE_BRIGHTNESS
-#./scripts/config --disable CONFIG_SENSORS_APPLESMC
 
 make olddefconfig
 
-# The T2 line relies on the t2smc DKMS module; applesmc must stay out (it has
-# silently changed state across version bumps before), and the in-tree t2bce
-# stack must be present. Check the final config the build consumes.
+# The T2 modules own the SMC and gmux device IDs. Check for competing drivers
+# and confirm the T2 stacks survived dependency resolution as modules.
 config_fail=0
-grep -qx '# CONFIG_SENSORS_APPLESMC is not set' .config || {
-  echo 'ERROR: final .config must not enable CONFIG_SENSORS_APPLESMC' >&2
-  config_fail=1
-}
+for sym in APPLE_GMUX; do
+  if grep -Eq "^CONFIG_${sym}=[ym]$" .config; then
+    echo "ERROR: final .config must disable CONFIG_${sym}" >&2
+    config_fail=1
+  fi
+done
 grep -qx '# CONFIG_BRCM_TRACING is not set' .config || {
   echo 'ERROR: final .config must not enable CONFIG_BRCM_TRACING (brcmfmac info lines become errors)' >&2
   config_fail=1
 }
-for sym in T2BCE_CORE T2BCE_VHCI T2BCE_AUDIO T2BCE_DMA T2BCE_AVE; do
+for sym in T2BCE_CORE T2BCE_VHCI T2BCE_AUDIO T2BCE_DMA T2BCE_AVE T2SMC T2GMUX USB4 SENSORS_APPLESMC; do
   grep -qx "CONFIG_${sym}=m" .config || {
     echo "ERROR: final .config lacks CONFIG_${sym}=m" >&2
     config_fail=1
   }
 done
+if grep -qx 'CONFIG_DRM_PANIC=y' .config && ! grep -qx 'CONFIG_DRM_PANIC_SCREEN="user"' .config; then
+  echo 'ERROR: final .config must set CONFIG_DRM_PANIC_SCREEN="user"' >&2
+  config_fail=1
+fi
 [ "${config_fail}" = 0 ] || exit 1
 
 KERNEL_RELEASE="$(make -s kernelversion)${T2_LOCALVERSION}"
@@ -362,6 +376,17 @@ BUILT_RELEASE=$(cat include/config/kernel.release)
   echo "ERROR: built ${BUILT_RELEASE}, expected ${KERNEL_RELEASE}" >&2
   exit 1
 }
+
+# Make the image package own /usr/lib/modules/<release>/{vmlinuz,config}.
+# linux-base's 00-legacy-boot hook copies that vmlinuz over /boot on configure,
+# so a stale unowned copy from an earlier package revision of the same release
+# would silently put the old kernel back (see scripts/ship-modules-vmlinuz.sh).
+image_debs=(../linux-image-"${KERNEL_RELEASE}"_*.deb)
+[[ -e "${image_debs[0]}" && "${#image_debs[@]}" = 1 ]] || {
+  echo "ERROR: expected exactly one ../linux-image-${KERNEL_RELEASE}_*.deb, found ${#image_debs[@]}" >&2
+  exit 1
+}
+"${REPO_PATH}/scripts/ship-modules-vmlinuz.sh" "${image_debs[0]}" "${KERNEL_RELEASE}" --with-t2-modules
 
 #### Copy artifacts to shared volume
 echo >&2 "===]> Info: Copying debs and calculating SHA256 ... "

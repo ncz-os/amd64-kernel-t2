@@ -1,0 +1,108 @@
+#!/bin/bash
+# /etc/kernel/postinst.d/zz1-ncz-refind-refresh-amd64 — ADD-ONLY rEFInd entry
+# for a newly installed amd64 T2 kernel.
+#
+# Installed from this repo by amd64-kernel-t2. dpkg runs every executable in
+# /etc/kernel/postinst.d with: $1 = kernel release, $2 = image path.
+#
+# What it does: two calls, STAGE then ADD:
+#   /usr/local/sbin/ncz-refind-refresh-amd64 --stage "$1"
+#   /usr/local/sbin/ncz-refind-refresh-amd64 --add "$1"
+# The dpkg-installed kernel image and initrd land in /boot; the add-only boot
+# needs them on the ESP and nothing else puts them there (the old wipe hook
+# did the copying; this hook family does not). --stage creates the two ESP
+# files ONLY when they do not already exist (an existing differing file is a
+# refusal, never an overwrite), so the following --add succeeds on hosts whose
+# kernels are staged at the ESP root without any manual step. Stage never
+# writes refind.conf; --add then appends the single menuentry copying the
+# Default entry's options string. The host keeps booting exactly what it
+# booted before until the operator runs `--promote KVER` explicitly. This
+# hook NEVER passes --promote or --restage.
+#
+# What the old hook did (and why it is gone): it wiped and regenerated the
+# whole ESP menu, repointed Default/Console/Rescue/Rescue Partition at the NEW
+# kernel and relabelled the outgoing one "known-good". On LAPTOP-C/LAPTOP-A that
+# meant any reboot, including the 10 s timeout, booted a kernel nobody had
+# tested.
+#
+# Never destructive on unrelated apt runs: with no argument, or an argument
+# that is not a kernel release (the image was not installed/configured), it
+# exits 0 without touching the ESP. It never copies, moves or deletes kernel
+# files and never calls efibootmgr.
+#
+# FAIL CLOSED: if the add-only refresh refuses (ESP not mounted, known-good
+# kernel files gone) this hook returns non-zero, so dpkg reports the kernel
+# package as half-configured instead of leaving the host with an unverified
+# boot path. The refresh has already written nothing in that case.
+#
+# Install-time skip: `export NCZ_REFIND_HOOK=skip` in the environment before
+# an apt/dpkg run to leave the ESP completely untouched (e.g. while staging a
+# test kernel by hand).
+set -u
+
+summary() { echo "zz1-ncz-refind-refresh-amd64: $*"; }
+
+# $1 must be the kernel release dpkg passes; no $1 is not a kernel install.
+if [ $# -lt 1 ] || [ -z "${1:-}" ]; then
+    summary "no kernel release argument; not a kernel install, ESP untouched"
+    exit 0
+fi
+KVER=$1
+
+case "$KVER" in
+    */* | *[[:space:]]* | . | .. | -*)
+        summary "argument '$KVER' is not a kernel release; ESP untouched"
+        exit 0
+        ;;
+esac
+
+# Only the amd64 T2 line this repo builds is managed here.
+case "$KVER" in
+    *-t2-ncz*) ;;
+    *)
+        summary "$KVER is not a *-t2-ncz* kernel of this package; ESP untouched"
+        exit 0
+        ;;
+esac
+
+if [ "${NCZ_REFIND_HOOK:-}" = skip ]; then
+    summary "NCZ_REFIND_HOOK=skip; $KVER entry not added, ESP untouched"
+    exit 0
+fi
+
+# dpkg passes the image path as $2 on a real install. Without a real image this
+# run did not install a kernel (a dependents-only or metadata-only dpkg pass),
+# so there is no new kernel to describe: leave the ESP alone.
+IMG=${2:-}
+if [ -z "$IMG" ] || [ ! -f "$IMG" ]; then
+    summary "$KVER: no kernel image on this run; not a kernel install, ESP untouched"
+    exit 0
+fi
+
+TOOL=${NCZ_REFIND_TOOL:-/usr/local/sbin/ncz-refind-refresh-amd64}
+if [ ! -x "$TOOL" ]; then
+    summary "ERROR: $TOOL missing; nothing written to the ESP" >&2
+    exit 1
+fi
+
+# The refresh enforces ESP-mounted, known-good-present and new-files-present
+# itself and writes nothing when it refuses. STAGE first: the side-by-side
+# boot cannot find /boot/efi/vmlinuz-KVER until that file exists, and only a
+# copy puts it there (existing differing ESP files are refused, never
+# overwritten).
+rc=0
+"$TOOL" --stage "$KVER" || rc=$?
+if [ "$rc" -ne 0 ]; then
+    summary "ERROR: staging $KVER on the ESP refused (exit $rc); nothing written, ESP untouched" >&2
+    exit "$rc"
+fi
+rc=0
+"$TOOL" --add "$KVER" || rc=$?
+if [ "$rc" -eq 0 ]; then
+    summary "kernel staged and add-only entry for $KVER added; default boot unchanged"
+    summary "to re-sync the ESP initrd after dracut regenerates it, run as root: \"$TOOL\" --stage --restage $KVER"
+    summary "to make it the default later, run as root: \"$TOOL\" --promote $KVER"
+    exit 0
+fi
+summary "ERROR: add-only refresh refused for $KVER (exit $rc); nothing written, ESP untouched" >&2
+exit "$rc"

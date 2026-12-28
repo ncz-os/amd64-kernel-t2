@@ -1,0 +1,51 @@
+From 6074d09a07df333d160dd7e777d45516d5f216ef Mon Sep 17 00:00:00 2001
+From: Jason Perlow <jperlow@gmail.com>
+Date: Mon, 2 Nov 2026 21:14:37 -0500
+Subject: [PATCH 1/2] ACPI: x86: utils: Treat the unused URT2 on MacBookPro16,1
+ as not present
+
+The MacBookPro16,1 DSDT describes the PCH LPSS UART #2 as an ACPI device
+(\_SB.PCI0.URT2, HID INT34BA). Its _STA returns 0x0F unconditionally, but
+the firmware never configures it: no device is attached and _CRS is built
+from NVS fields the firmware leaves unset (SB0B = 0 for the MMIO base,
+SIRB for the interrupt). The result is GSI 34, while the only IOAPIC
+covers GSI 0-23, so every boot logs:
+
+  ERROR: Unable to locate IOAPIC for GSI 34
+  intel-lpss INT34BA:00: error -EINVAL: IRQ index 0 not found
+  intel-lpss INT34BA:00: probe with driver intel-lpss failed with error -22
+
+Add a not-present override for that path, limited to the MacBookPro16,1
+DMI and the Coffee Lake CPU it ships with. The Bluetooth UART (URT0,
+PCI 00:1e.0) is a different device and is not affected.
+
+Signed-off-by: Jason Perlow <jperlow@gmail.com>
+---
+ drivers/acpi/x86/utils.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/drivers/acpi/x86/utils.c b/drivers/acpi/x86/utils.c
+index 418951639..101b20445 100644
+--- a/drivers/acpi/x86/utils.c
++++ b/drivers/acpi/x86/utils.c
+@@ -175,6 +175,20 @@ static const struct override_status_id override_status_ids[] = {
+ 		DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
+ 		DMI_MATCH(DMI_PRODUCT_FAMILY, "YOGATablet2"),
+ 	      }),
++
++	/*
++	 * The MacBookPro16,1 DSDT describes the PCH LPSS UART #2 as an ACPI
++	 * device (\_SB.PCI0.URT2, INT34BA) whose _STA always returns 0x0F,
++	 * but the firmware never sets it up: nothing is attached to it and its
++	 * _CRS is built from unset NVS fields, giving MMIO base 0 and GSI 34,
++	 * beyond GSI 0-23 of the only IOAPIC.  Enumerating it logs "Unable to
++	 * locate IOAPIC for GSI 34" and intel-lpss then fails probe with
++	 * -EINVAL.  Treat it as not present.
++	 */
++	NOT_PRESENT_ENTRY_PATH("\\_SB_.PCI0.URT2", INTEL_KABYLAKE, {
++		DMI_MATCH(DMI_SYS_VENDOR, "Apple Inc."),
++		DMI_MATCH(DMI_PRODUCT_NAME, "MacBookPro16,1"),
++	      }),
+ };
+ 
+ bool acpi_device_override_status(struct acpi_device *adev, unsigned long long *status)

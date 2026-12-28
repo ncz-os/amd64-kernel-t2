@@ -4,11 +4,17 @@
 # DEBUG boot entries (systemd.wants=ncz-netlog.service on the kernel cmdline),
 # so a boot that dies after userspace networking came up leaves its last
 # seconds on the receiver even when nothing reaches the local disk.
-# Config: /etc/ncz-t2-debug/netlog.conf (NETLOG_HOST, NETLOG_PORT).
+# Config: /etc/ncz-t2-debug/netlog.conf sets NETLOG_HOST (required, no default)
+# and NETLOG_PORT (default 6666); see netlog.conf.example.
 set -u
-NETLOG_HOST=192.0.2.68
+NETLOG_CONF="${NETLOG_CONF:-/etc/ncz-t2-debug/netlog.conf}"
+NETLOG_HOST=
 NETLOG_PORT=6666
-[ -r /etc/ncz-t2-debug/netlog.conf ] && . /etc/ncz-t2-debug/netlog.conf
+[ -r "$NETLOG_CONF" ] && . "$NETLOG_CONF"
+if [ -z "$NETLOG_HOST" ]; then
+    echo "ncz-netlog: NETLOG_HOST is not set; set it in $NETLOG_CONF" >&2
+    exit 78 # EX_CONFIG: the unit does not restart on this status
+fi
 telemetry() {
     while :; do
         line="TEL up=$(cut -d' ' -f1 /proc/uptime)"

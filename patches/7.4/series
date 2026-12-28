@@ -1,7 +1,7 @@
 # amd64 T2 patch series for Linux 7.4 (base v7.4-rc3 = aebb72744764).
 # One entry per line, applied in this order with patch -p1 -F0.
-# Paths are relative to patches/. A bare name is the shared 7.3.1 file
-# (byte-identical to the 7.3.1 file); 7.4/<name> is a port, rebased on the newest rc named above.
+# Paths are relative to patches/. A bare name is shared with the 7.3.x line.
+# Entries under 7.4/ are specific to this series.
 # Per-patch decisions and evidence: docs/PATCHES-7.4.md.
 # Dropped (already upstream in v7.4-rc1): 4003, 5001, 5002, 9504.
 # Optional (this branch only): 9006, t2linux BCM4364 ARP/ND offload off, posted 2026-11-04, not upstream.
@@ -22,6 +22,7 @@
 1001-Add-t2bce-driver-stack.patch
 1002-Integrate-t2bce-driver-stack.patch
 1003-t2bce-ave-handle-ERR_PTR-core-device.patch
+1004-Add-Apple-T2-platform-modules.patch
 7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
 2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
 2010-vga-switcheroo-keep-boot-gpu-guard-on-non-t2-apple.patch

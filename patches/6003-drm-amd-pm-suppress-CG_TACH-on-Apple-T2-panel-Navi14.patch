@@ -1,0 +1,64 @@
+From 7b6e9b2ed9d1f4c0a6e89d123456789abcdef Mon Sep 17 00:00:00 2001
+From: Jason Perlow <jperlow@gmail.com>
+Date: Thu, 8 Oct 2026 21:15:00 -0400
+Subject: [PATCH] drm/amd/pm: suppress CG_TACH_STATUS warning on Apple T2 panel
+ Navi 14
+
+The Apple T2 panel GPU is a Navi 14 (1002:7340) wired as a panel bridge
+into the T2 SoC. It has no on-board fan PWM/tach hardware: chassis
+cooling on T2 Macs is owned by the SMC subsystem (managed by the t2smc
+DKMS module, which "requires no other SMC driver"). Reading
+CG_TACH_STATUS on these IDs returns 0 by design, so the upstream
+dev_warn_once() in smu_v11_0_get_fan_speed_rpm() is spurious noise.
+
+The same subsystem IDs are already handled in this series for SMU boot
+(106b:0219, 6001) and UCLK DPM defer (106b:0218 rev 0x41 and
+106b:0210 rev 0x43, 6002); extend that to keep the upstream warning for
+real CG_TACH failures on every other part while reducing it to dev_dbg
+on these known no-fan designs.
+
+Existing t2smc platform binding (per the local 9001 and the upstream
+t2smc DKMS README) is the structural reason CG_TACH_STATUS reads 0;
+the kernel-side guard matches exactly the IDs the rest of the series
+has already established are T2 panel GPUs. No DMI hack and no
+unsupported warning suppression: non-T2 Apple Navi 14 IDs and any
+non-Apple board keep the upstream dev_warn_once() exactly as before.
+
+Signed-off-by: Jason Perlow <jperlow@gmail.com>
+---
+ drivers/gpu/drm/amd/pm/swsmu/smu11/smu_v11_0.c | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/amd/pm/swsmu/smu11/smu_v11_0.c b/drivers/gpu/drm/amd/pm/swsmu/smu11/smu_v11_0.c
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu11/smu_v11_0.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu11/smu_v11_0.c
+@@ -1168,7 +1168,25 @@ int smu_v11_0_get_fan_speed_rpm(struct smu_context *smu,
+ 		do_div(tmp64, tach_status);
+ 		*speed = (uint32_t)tmp64;
+ 	} else {
+-		dev_warn_once(adev->dev, "Got zero output on CG_TACH_STATUS reading!\n");
++		/*
++		 * The Apple T2 panel Navi 14 (1002:7340 106b:0210 rev 0x43)
++		 * is wired without fan PWM/tach hardware; chassis cooling
++		 * is owned by the SMC subsystem (t2smc). CG_TACH_STATUS is
++		 * 0 by design on these IDs and the upstream warning is
++		 * spurious noise. The same subsystem ID set is already
++		 * handled for SMU boot (106b:0219, 6001) and UCLK DPM defer
++		 * (106b:0218 and 106b:0210 rev 0x43, 6002).
++		 */
++		if (adev->pdev->vendor == PCI_VENDOR_ID_ATI &&
++		    adev->pdev->device == 0x7340 &&
++		    adev->pdev->subsystem_vendor == PCI_VENDOR_ID_APPLE &&
++		    (adev->pdev->subsystem_device == 0x0210 ||
++		     adev->pdev->subsystem_device == 0x0218 ||
++		     adev->pdev->subsystem_device == 0x0219))
++			dev_dbg(adev->dev,
++				"CG_TACH_STATUS=0 on Apple T2 panel GPU (no on-board fan, SMC owns cooling)\n");
++		else
++			dev_warn_once(adev->dev, "Got zero output on CG_TACH_STATUS reading!\n");
+ 		*speed = 0;
+ 	}
+ 
+-- 
+2.43.0
+

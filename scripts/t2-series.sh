@@ -3,7 +3,7 @@
 #
 # Two kinds of line share patches/:
 #   flat          patches/*.patch (top level only), applied in C-locale name
-#                 order. This is the 7.3.x line and is unchanged from r295.
+#                 order. This is the 7.3.x line.
 #   <major.minor> patches/<major.minor>/series lists the entries in apply
 #                 order, as paths relative to patches/. A bare name reuses the
 #                 shared top-level file; <major.minor>/<name> is a port.

@@ -1,0 +1,51 @@
+kernel_release=7.3.11-t2-ncz
+kernel_ref=v7.3.11
+kernel_repository=https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
+source_commit=5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f
+config_template=debian
+build_host_distro=Debian forky
+t2_repo_commit=591e03b90f41fd6f09bf9884c45dc60dd5a85468
+skipped_patches=<none>
+patch_series=7.3
+patch_list_sha256=d86b1b416a15176a5b88aab6349394593919066553bd5f7391eeb0bbcd4b4c43
+patches:
+41e01f7cc0a5cc6b067470b941c7bbe385f6594731e8f234089e4143cb71c50f  ./1001-Add-t2bce-driver-stack.patch
+9cf00f195f4844ecb1490cd2cedc0d4b57d8d33886409edebca06cd59487c221  ./1002-Integrate-t2bce-driver-stack.patch
+06a46817309ef8e34cc1b57d0ab389589c2c65cda68b384826334e67dd74e257  ./1003-t2bce-ave-handle-ERR_PTR-core-device.patch
+2e48a88aa7ab59eb2ccde3471d8b2fcc3f1c65e1e993df3ffab5a09b6b32ec23  ./1004-Add-Apple-T2-platform-modules.patch
+e5f7085fd05faf5dcd3a20c633610a6da5fb439cf6d7fca207cbf1ef3d805a74  ./7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
+39ccdf7184af930da5059433663095e0b1d27ba0a7689d49f060648046e23979  ./2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
+74e6742a962bbac0e62fa8737770a8095da3bc00d11c98c1289e149912662f0b  ./2010-vga-switcheroo-keep-boot-gpu-guard-on-non-t2-apple.patch
+46e608d2dfab32edbdc129154f8b2e609806cd2d59aee37f1c165690b8af943c  ./4001-asahi-trackpad.patch
+2cb673732b0b4ee42b4975976ddabb0004b17cc227428aa95b344d6402b0b3d9  ./4003-HID-apple-ignore-the-trackpad-on-T2-Macs.patch
+9149dbb65ff9e1c8a1b1c8ab97d90fd06b28b7b6dd3f4ad82a58fa810d74864d  ./4004-HID-magicmouse-Add-support-for-trackpads-found-on-T2.patch
+295e434e300bccdba0b3dd89ba6e9552dd3081b94affa3c6d4aa2ba2f1dc217d  ./5001-HID-appletb-kbd-add-option-to-switch-default-layer-o.patch
+97aa72564a6e994460a10fdfd6419fc38ed884cbae323a621e08cfe9037c74d1  ./6001-drm-amd-pm-Fix-boot-problems-in-5300.patch
+043eb5a09250702ffb8ca655ca105a35578b9aca60aaf41ad97287c84c3c21c9  ./7.3/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
+4fa07bf5154320c9b121f956992a702a102fc042506f887fb5b3c396bfdd2583  ./6003-drm-amd-pm-suppress-CG_TACH-on-Apple-T2-panel-Navi14.patch
+061e6c3a56a3e5b868d6466f1b7d6dff600ac209e9aff17fdb78a84b5da2f2d8  ./7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch
+bb153f895051bf1cf4845a5f561bd4760728e32634ab99cde641bb131c4dc93f  ./7.4/7002-SMU-Add-Lower-power-limits-to-NAVI14-Apple-macs.patch
+d773910ae8fbb5f150824c15122f22975176eff0a2a0205c309c82ae0606f389  ./7.4/7101-PCI-DPC-Avoid-access-to-non-existent-AER-capability.patch
+d9ce9ebf8499daec4f02b6b8e4e74c4cf0ff602accbfc8e200ea9e5ea3eb7ac8  ./7.4/7102-PCI-DPC-Reinstate-support-for-AER-incapable-ports.patch
+4ab0fe2cd5444c64a23f4a032b1a092fde080fb1adb5bd26fa3e7a87d35053cc  ./7.3/7103-PCI-ERR-Clear-error-status-bits-more-selectively.patch
+ec3e4868eb7119446115f3a4dc83d417d208f2c04867d2f678408b7f6adfe65c  ./7.4/7104-PCI-ERR-Avoid-stale-error-status-bits-on-recovery-failure.patch
+8700a8bfb910b87a6a070629ec8d0f4c1a3e9a71e55bf61061c946bcf86124c7  ./7.4/7105-PCI-AER-Drop-AER-native-check-from-handles_cxl_errors.patch
+b84458d78783af92940033249e8de55af8c2bc889f08d428a85cc522892638a6  ./7.3/7106-PCI-AER-Move-AER-capability-check-out-of-pcie_aer_is_native.patch
+4b3e6d0104a894bd31d3f417d7cfe3f3752390ab16baf327bf3f36449fc53901  ./7.4/7107-PCI-AER-Enable-baseline-capability-error-reporting.patch
+0d4fe35fcc2e33a63fe62673b60d391a35a5cd5968f037d5a422770711684c9a  ./8001-Add-APFS-driver.patch
+2d41253fed716d86f06dde1c66b85c8dd4ec8c450c6b6d6f3cad09685dddf2c1  ./8002-Necessary-modifications-to-build-APFS-with-the-kerne.patch
+9afa59adadaf8bb24d28aa1810c248c410e1b8c2903c805a009f8e4edd5fd49a  ./9001-ACPI-x86-Apple-T2-systems-need-early-CPU-offlining.patch
+a2290c0630f8832a93b37e75abb9d3cfa948eab26a39ed7f2dfc691c089e10eb  ./9002-Bluetooth-hci_event-strip-Broadcom-vendor-bits-from-adv-type.patch
+a3a539442a8d81e214cc7e654b241f749353eb107ea509986b525f93ee776f28  ./7.4/9014-ACPI-x86-utils-treat-unused-URT2-on-MacBookPro16-1-as-not-present.patch
+56642faeea57ba2777ec43a109b5bc2d4790d9e3ddeb8c9cfe434ea4ad985ed7  ./9101-integrity-T2-cert-skip-is-info-not-error.patch
+43ce0a9354a6e713f36d12941f6d9e10a658b2d85308c80aaa57d64580dfe4be  ./7.3/9102-bluetooth-btbcm-identify-BCM4364B3-and-quiet-T2-rom-patchram.patch
+2e032112e1963cce029db86f6b8e7e8b098bf8f04613c1bfebdc834d16c54022  ./7.4/9103-Bluetooth-hci_bcm-skip-no-op-early-baudrate-change.patch
+288c8ba508ae554d40ba993edd747966f5b80e6b672e53cb8ef80580dd0468ed  ./9503-wifi-brcmfmac-handle-missing-D3-ACK-on-BCM4377-T2-Macs.patch
+dddce91f2e9fa2a0122ce20aa0be21e56bb38ada9568ed6e35caea9eada545a3  ./9504-HID-apple-touchbar-avoid-nested-runtime-PM-in-PM-callbacks.patch
+3e4e22324035cf5f2649d0bb8b5526258ba52c03f654d9c1479bf4f7432f82e5  ./7.4/9006-wifi-brcmfmac-keep-ARP-and-ND-offload-off-on-the-BCM4364.patch
+9d482928c96570c558df6ba193c3293073ee3e6ce0e38d906120dffbce33f5c6  ./9510-wifi-brcmfmac-pcie-make-antenna-SKU-check-optional-on-BCM4364-3.patch
+88a535b80bc0aca6174ed6d7cba65b8b41a4cad2a085fa5af67db6df4dad6498  ./9508-platform-x86-asus-wmi-narrow-ENODEV-fan_curve.patch
+1e302b2f9a8a46432a50d43ad92a12e222474466545cc28ee52756dd61cc029e  ./9601-thunderbolt-Apple-T2-runtime-PM.patch
+ae9949ed30f8d04a26a5d4969c5ed75a362c896ca29d7e218a6461de0fdde46f  ./9602-thunderbolt-Harden-Apple-T2-runtime-power.patch
+00191ab1bce2f88a1e036fb000d7de7274e4d1d418fb46088cb78f779f5571c4  ./9603-thunderbolt-Take-over-Apple-T2-root-ports-with-bandwidth-control.patch
+c7d1483b41be7ebaba1167ff847d6066e12d7276c1dc13fbffd7fad079bf401e  ./9604-hwmon-bind-t2smc-only-on-T2-Macs-and-applesmc-on-others.patch

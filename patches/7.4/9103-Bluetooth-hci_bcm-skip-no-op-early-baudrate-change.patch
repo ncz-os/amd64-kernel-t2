@@ -1,0 +1,50 @@
+From e4812aacb7f8dade1ea1de8dc64cc57db323a92f Mon Sep 17 00:00:00 2001
+From: Jason Perlow <jperlow@gmail.com>
+Date: Mon, 2 Nov 2026 21:14:37 -0500
+Subject: [PATCH 2/2] Bluetooth: hci_bcm: Skip the early baudrate change when
+ it is a no-op
+
+When a controller has no reset resource, bcm_serdev_probe() sets
+oper_speed to init_speed. bcm_open() still copies oper_speed into
+hu->oper_speed, so hci_uart_setup() sends the vendor baudrate command
+(0xfc18) asking for the speed the UART already runs at.
+
+On Apple T2 Macs (MacBookPro16,1, BCM4364B3 on BCM2E7C) the ACPI "baud"
+property is 3000000, there is no shutdown GPIO (power goes through the
+BTPU/BTPD methods), and the ROM firmware rejects the command with
+Command Disallowed (-EBUSY). Each boot logs:
+
+  Bluetooth: hci0: BCM: failed to write update baudrate (-16)
+  Bluetooth: hci0: Failed to set baudrate
+
+The link keeps working at 3000000 baud, which is the speed that was
+requested anyway. Only set hu->oper_speed when it differs from
+hu->init_speed. bcm_setup() still falls back to bcm->dev->oper_speed
+after a firmware download, so that path is unchanged.
+
+Signed-off-by: Jason Perlow <jperlow@gmail.com>
+---
+ drivers/bluetooth/hci_bcm.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/bluetooth/hci_bcm.c b/drivers/bluetooth/hci_bcm.c
+index e70b9f3fd..103412274 100644
+--- a/drivers/bluetooth/hci_bcm.c
++++ b/drivers/bluetooth/hci_bcm.c
+@@ -495,9 +495,14 @@ static int bcm_open(struct hci_uart *hu)
+ 			hu->init_speed = bcm->dev->init_speed;
+ 
+ 		/* If oper_speed is set, ldisc/serdev will set the baudrate
+-		 * before calling setup()
++		 * before calling setup().  Skip that when the operating speed
++		 * equals the initial one (no reset resource, see probe): the
++		 * request changes nothing, and some controllers, such as the
++		 * BCM4364 on Apple T2 Macs, reject it with "Command Disallowed",
++		 * which is then logged as a failure.
+ 		 */
+-		if (!bcm->dev->no_early_set_baudrate && !bcm->dev->use_autobaud_mode)
++		if (!bcm->dev->no_early_set_baudrate && !bcm->dev->use_autobaud_mode &&
++		    bcm->dev->oper_speed != hu->init_speed)
+ 			hu->oper_speed = bcm->dev->oper_speed;
+ 
+ 		err = bcm_gpio_set_power(bcm->dev, true);

@@ -14,7 +14,7 @@
 # is not the current stable/edge pick and (b) first PROMOTES one outgoing
 # kernel to "-rescue" with a menu entry titled "RESCUE - <kver> known-good
 # kernel". Installing a new -rc kernel would therefore relabel the previous
-# edge kernel (7.3.0-rc5-1, which power-cuts build-host) as "known-good". The
+# edge kernel (7.3.0-rc5-1, which power-cuts LAPTOP-A) as "known-good". The
 # hook only runs its refresh when it finds a stable kernel under $BOOTDIR, so
 # exporting BOOTDIR at an empty directory makes it log "skipping" and exit 0.
 # dracut and dkms hooks do not read BOOTDIR and still run normally.
@@ -31,7 +31,7 @@
 #   options verbatim (its root options plus the rest of its cmdline).
 #
 # install additionally fails when any DKMS module in NCZ_T2_DKMS_MODULES
-# (default: t2smc t2gmux t2smp t2thunderbolt) is not "installed" for the new
+# (default: t2smc t2gmux t2smp) is not "installed" for the new
 # kernel, so a kernel that would boot without its T2 drivers is never staged.
 set -euo pipefail
 
@@ -46,7 +46,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)-$$
 
 # DKMS modules that must be in state "installed" for every newly installed
 # kernel. Overridable (NCZ_T2_DKMS_MODULES) only for testing.
-DKMS_MODULES=${NCZ_T2_DKMS_MODULES:-"t2smc t2gmux t2smp t2thunderbolt"}
+DKMS_MODULES=${NCZ_T2_DKMS_MODULES:-"t2smc t2gmux t2smp"}
 
 die() { echo "ncz-t2-debug-stage: ERROR: $*" >&2; exit 1; }
 say() { echo "ncz-t2-debug-stage: $*"; }
@@ -96,7 +96,7 @@ profile_opts() {
         tty)    echo "console=tty0 $common" ;;
         # Keeps efivarfs/efi_pstore from loading, so no EFI variable service
         # call happens at the initramfs efivarfs mount. On 7.3.0-rc5-1 this
-        # moved build-host's power cut from 2.75 s (efivarfs) to 23.6 s (drm).
+        # moved LAPTOP-A's power cut from 2.75 s (efivarfs) to 23.6 s (drm).
         noefivars) echo "console=ttyS0,115200 console=tty0 modprobe.blacklist=efivarfs,efi_pstore $common" ;;
         *) die "unknown console profile '$1' (want serial|tty|noefivars)" ;;
     esac

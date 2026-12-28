@@ -1,29 +1,42 @@
-# amd64 T2 patch series for Linux 7.3 (base v7.3.8 = 5c9866169944).
+# amd64 T2 patch series for Linux 7.3 (base v7.3.11 = 5e357b17c0c2).
 # entries below apply unchanged on v7.3.6 except 7103/7106, which dropped the
 # pcie_ports_native clause that v7.3.6 already folded into host->native_aer).
 # One entry per line, applied in this order with patch -p1 -F0.
 # Paths are relative to patches/. A bare name is the shared flat file; 7.4/<name>
 # is the 7.4 port, which applies unchanged on 7.3.5; 7.3/<name> is a 7.3 port.
-# Same 32-patch queue and order as the 7.4.0-rc3-4 series (operator 2026-11-20:
+# The first 32 patches: same queue and order as the 7.4.0-rc3-4 series (operator 2026-11-20:
 # the 7.3.5 line carries the same patches as 7.4).
 # 7.3 ports: 7103 and 7106 were ported for v7.3.5 (which kept the
 # `pcie_ports_native` clauses that mainline 7.4 dropped); on v7.3.6 those
 # clauses are already folded into `host->native_aer`, so the ports now match
 # the 7.4 versions except for the remaining stable-tree context.
-# Bare flat files for 4001, 4004, 8002, 9102, 9503 (the 7.4 ports do not apply on 7.3.5).
+# Bare flat files for 4001, 4004, 8002, 9503 (the 7.4 ports do not apply on 7.3.5).
+# 7.3/9102 is the flat 9102 plus the 0x305b ID that only the 7.4 port had.
 # Dropped (already upstream in 7.3.5): 9506. Superseded: 9013 (see 7101-7107).
+# 4003 is carried on 7.3: upstream has it from v7.4-rc1 (87d9c42eccfe) and it
+# is not in the 7.3 stable tree. Without it hid-apple binds the trackpad
+# interface of the T2 keyboard/trackpad device and hid-magicmouse (4004) never
+# gets it: no scrolling, no gestures (MacBookPro16,1, 7.3.10, 2026-12-23).
+# 5001 and 9504 are carried on 7.3 for the same reason: upstream has them from
+# v7.4-rc1 (efd9e785c8e2, 2dc4e4317684), the 7.3 stable tree does not.
+# 5002 (6f6a6b9ae0b4) is not needed: v7.3.10 already has appletbdrm
+# suspend, resume and reset_resume.
+# 9510 (t2linux 9007) is not upstream. It affects the BCM4364/3 iMacs only.
 # Not carried: 8003 (APFS build fix for the 7.4 const mnt_idmap API); it breaks fs/apfs on 7.3.5, where inode_operations still take a non-const mnt_idmap.
 # 7101-7107: Lukas Wunner, [PATCH v2 0/7] linux-pci 2026-11-18; carried until 7.3.6.
 1001-Add-t2bce-driver-stack.patch
 1002-Integrate-t2bce-driver-stack.patch
 1003-t2bce-ave-handle-ERR_PTR-core-device.patch
+1004-Add-Apple-T2-platform-modules.patch
 7.4/2008-i915-4-lane-quirk-for-mbp15-1.patch
 2009-apple-gmux-allow-switching-to-igpu-at-probe.patch
 2010-vga-switcheroo-keep-boot-gpu-guard-on-non-t2-apple.patch
 4001-asahi-trackpad.patch
+4003-HID-apple-ignore-the-trackpad-on-T2-Macs.patch
 4004-HID-magicmouse-Add-support-for-trackpads-found-on-T2.patch
+5001-HID-appletb-kbd-add-option-to-switch-default-layer-o.patch
 6001-drm-amd-pm-Fix-boot-problems-in-5300.patch
-6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
+7.3/6002-drm-amd-pm-defer-UCLK-DPM-on-Apple-0218.patch
 6003-drm-amd-pm-suppress-CG_TACH-on-Apple-T2-panel-Navi14.patch
 7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch
 7.4/7002-SMU-Add-Lower-power-limits-to-NAVI14-Apple-macs.patch
@@ -40,8 +53,16 @@
 9002-Bluetooth-hci_event-strip-Broadcom-vendor-bits-from-adv-type.patch
 7.4/9014-ACPI-x86-utils-treat-unused-URT2-on-MacBookPro16-1-as-not-present.patch
 9101-integrity-T2-cert-skip-is-info-not-error.patch
-9102-bluetooth-btbcm-identify-BCM4364B3-and-quiet-T2-rom-patchram.patch
+7.3/9102-bluetooth-btbcm-identify-BCM4364B3-and-quiet-T2-rom-patchram.patch
 7.4/9103-Bluetooth-hci_bcm-skip-no-op-early-baudrate-change.patch
 9503-wifi-brcmfmac-handle-missing-D3-ACK-on-BCM4377-T2-Macs.patch
+9504-HID-apple-touchbar-avoid-nested-runtime-PM-in-PM-callbacks.patch
 7.4/9006-wifi-brcmfmac-keep-ARP-and-ND-offload-off-on-the-BCM4364.patch
+9510-wifi-brcmfmac-pcie-make-antenna-SKU-check-optional-on-BCM4364-3.patch
 9508-platform-x86-asus-wmi-narrow-ENODEV-fan_curve.patch
+# 9601-9603: Apple T2 Thunderbolt runtime power control. Replaces the standalone
+# t2thunderbolt module dropped from 1004; off unless thunderbolt.apple_t2_rtd3=1.
+9601-thunderbolt-Apple-T2-runtime-PM.patch
+9602-thunderbolt-Harden-Apple-T2-runtime-power.patch
+9603-thunderbolt-Take-over-Apple-T2-root-ports-with-bandwidth-control.patch
+9604-hwmon-bind-t2smc-only-on-T2-Macs-and-applesmc-on-others.patch

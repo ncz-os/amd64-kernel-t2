@@ -1,0 +1,1699 @@
+From: Jason Perlow <jperlow@gmail.com>
+Subject: [PATCH] thunderbolt: harden Apple T2 runtime power control
+
+Require the T2 PCI function and an explicit boot-time enable before
+changing runtime policy. Allow Titan Ridge sequencing only on matched
+controller trees successfully attached to the power driver. Keep PCIe
+port services where the root port provides them.
+
+Guard config transactions at the x86 raw access layer and drain
+in-flight accesses before invoking the firmware sequence. Run the
+firmware wake before PCI core config restoration. Retain the guard if
+firmware fails to bring the controller back.
+
+Serialize power-down with PCI topology changes, hold references to
+the fixed PCI devices, unwind setup and restore the original port
+driver on a failed takeover. Resume the controller for system sleep
+and listen for wake notifications from both the NHI and xHCI.
+
+---
+ Documentation/admin-guide/kernel-parameters.txt |   5 +
+ arch/x86/include/asm/pci_x86.h                  |   7 +
+ arch/x86/pci/common.c                           | 122 +++-
+ drivers/pci/pci-driver.c                        |  10 +
+ drivers/pci/probe.c                             |   6 +
+ drivers/thunderbolt/Makefile                    |   5 +-
+ drivers/thunderbolt/apple.c                     | 888 +++++++++++++++---------
+ drivers/thunderbolt/pci.c                       |  12 +-
+ drivers/thunderbolt/tb.c                        |  58 +-
+ drivers/thunderbolt/tb.h                        |  18 +-
+ include/linux/pci.h                             |   3 +
+ 11 files changed, 771 insertions(+), 362 deletions(-)
+
+diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
+index 6a72d63f3..4f3b58c64 100644
+--- a/Documentation/admin-guide/kernel-parameters.txt
++++ b/Documentation/admin-guide/kernel-parameters.txt
+@@ -7608,6 +7608,11 @@ Kernel parameters
+ 			See Documentation/admin-guide/mm/transhuge.rst for more
+ 			details.
+ 
++	thunderbolt.apple_t2_rtd3= [HW,PCI,ACPI]
++			Enable the Apple T2 Thunderbolt runtime D3 quirk.
++			0 (default) disables it and 1 enables it.
++			PCIe tunnel ordering links remain active.
++
+ 	tlbi=		[X86-64]
+ 			Format: {ipi}
+ 			ipi: switch to IPI-based TLB flushing
+diff --git a/arch/x86/include/asm/pci_x86.h b/arch/x86/include/asm/pci_x86.h
+index 70533fdcb..5155b974f 100644
+--- a/arch/x86/include/asm/pci_x86.h
++++ b/arch/x86/include/asm/pci_x86.h
+@@ -254,3 +254,10 @@ extern bool pci_use_e820;
+ #else
+ #define pci_use_e820 false
+ #endif
++
++struct pci_bus;
++struct x86_pci_cfg_guard;
++struct x86_pci_cfg_guard *x86_pci_cfg_guard_add(struct pci_bus *bus);
++void x86_pci_cfg_guard_transition(struct x86_pci_cfg_guard *guard);
++void x86_pci_cfg_guard_finish(struct x86_pci_cfg_guard *guard, bool blocked);
++void x86_pci_cfg_guard_remove(struct x86_pci_cfg_guard *guard);
+diff --git a/arch/x86/pci/common.c b/arch/x86/pci/common.c
+index 63105b29f..ecb8ab24f 100644
+--- a/arch/x86/pci/common.c
++++ b/arch/x86/pci/common.c
+@@ -12,6 +12,8 @@
+ #include <linux/init.h>
+ #include <linux/dmi.h>
+ #include <linux/slab.h>
++#include <linux/platform_data/x86/apple.h>
++#include <linux/rculist.h>
+ 
+ #include <asm/acpi.h>
+ #include <asm/segment.h>
+@@ -37,7 +39,95 @@ unsigned long pirq_table_addr;
+ const struct pci_raw_ops *__read_mostly raw_pci_ops;
+ const struct pci_raw_ops *__read_mostly raw_pci_ext_ops;
+ 
+-int raw_pci_read(unsigned int domain, unsigned int bus, unsigned int devfn,
++
++/*
++ * An Apple Thunderbolt controller can raise a fatal machine check if its
++ * unpowered buses are accessed. Guard the raw path so this also covers
++ * ACPICA PCI_Config operations and works with lockless PCI config access.
++ */
++struct x86_pci_cfg_guard {
++	struct list_head node;
++	unsigned int domain;
++	unsigned int first;
++	unsigned int last;
++	struct task_struct *owner;
++	bool blocked;
++};
++
++static LIST_HEAD(pci_cfg_guards);
++static DEFINE_MUTEX(pci_cfg_guard_lock);
++
++struct x86_pci_cfg_guard *x86_pci_cfg_guard_add(struct pci_bus *bus)
++{
++	struct x86_pci_cfg_guard *guard, *other;
++
++	guard = kzalloc_obj(*guard);
++	if (!guard)
++		return ERR_PTR(-ENOMEM);
++
++	guard->domain = pci_domain_nr(bus);
++	guard->first = bus->busn_res.start;
++	guard->last = bus->busn_res.end;
++	mutex_lock(&pci_cfg_guard_lock);
++	list_for_each_entry(other, &pci_cfg_guards, node) {
++		if (guard->domain == other->domain && guard->first <= other->last &&
++		    guard->last >= other->first) {
++			mutex_unlock(&pci_cfg_guard_lock);
++			kfree(guard);
++			return ERR_PTR(-EBUSY);
++		}
++	}
++	list_add_rcu(&guard->node, &pci_cfg_guards);
++	mutex_unlock(&pci_cfg_guard_lock);
++	return guard;
++}
++EXPORT_SYMBOL_GPL(x86_pci_cfg_guard_add);
++
++void x86_pci_cfg_guard_transition(struct x86_pci_cfg_guard *guard)
++{
++	/* Only the synchronous firmware and config sequence may access the buses. */
++	WRITE_ONCE(guard->owner, current);
++	/* Publish the owner before config accesses see the block. */
++	smp_store_release(&guard->blocked, true);
++	synchronize_rcu();
++}
++EXPORT_SYMBOL_GPL(x86_pci_cfg_guard_transition);
++
++void x86_pci_cfg_guard_finish(struct x86_pci_cfg_guard *guard, bool blocked)
++{
++	WRITE_ONCE(guard->owner, NULL);
++	/* Publish the completed firmware sequence before unblocking. */
++	smp_store_release(&guard->blocked, blocked);
++}
++EXPORT_SYMBOL_GPL(x86_pci_cfg_guard_finish);
++
++void x86_pci_cfg_guard_remove(struct x86_pci_cfg_guard *guard)
++{
++	mutex_lock(&pci_cfg_guard_lock);
++	list_del_rcu(&guard->node);
++	mutex_unlock(&pci_cfg_guard_lock);
++	synchronize_rcu();
++	kfree(guard);
++}
++EXPORT_SYMBOL_GPL(x86_pci_cfg_guard_remove);
++
++static bool x86_pci_cfg_blocked(unsigned int domain, unsigned int bus)
++{
++	struct x86_pci_cfg_guard *guard;
++
++	list_for_each_entry_rcu(guard, &pci_cfg_guards, node) {
++		if (guard->domain != domain || bus < guard->first || bus > guard->last)
++			continue;
++
++		/* Pair with the transition and finish stores above. */
++		if (smp_load_acquire(&guard->blocked) &&
++		    (in_interrupt() || READ_ONCE(guard->owner) != current))
++			return true;
++	}
++	return false;
++}
++
++static int __raw_pci_read(unsigned int domain, unsigned int bus, unsigned int devfn,
+ 						int reg, int len, u32 *val)
+ {
+ 	if (domain == 0 && reg < 256 && raw_pci_ops)
+@@ -47,7 +137,7 @@ int raw_pci_read(unsigned int domain, unsigned int bus, unsigned int devfn,
+ 	return -EINVAL;
+ }
+ 
+-int raw_pci_write(unsigned int domain, unsigned int bus, unsigned int devfn,
++static int __raw_pci_write(unsigned int domain, unsigned int bus, unsigned int devfn,
+ 						int reg, int len, u32 val)
+ {
+ 	if (domain == 0 && reg < 256 && raw_pci_ops)
+@@ -57,6 +147,34 @@ int raw_pci_write(unsigned int domain, unsigned int bus, unsigned int devfn,
+ 	return -EINVAL;
+ }
+ 
++int raw_pci_read(unsigned int domain, unsigned int bus, unsigned int devfn,
++		 int reg, int len, u32 *val)
++{
++	if (unlikely(x86_apple_machine)) {
++		guard(rcu)();
++
++		if (x86_pci_cfg_blocked(domain, bus)) {
++			PCI_SET_ERROR_RESPONSE(val);
++			return 0;
++		}
++		return __raw_pci_read(domain, bus, devfn, reg, len, val);
++	}
++	return __raw_pci_read(domain, bus, devfn, reg, len, val);
++}
++
++int raw_pci_write(unsigned int domain, unsigned int bus, unsigned int devfn,
++		  int reg, int len, u32 val)
++{
++	if (unlikely(x86_apple_machine)) {
++		guard(rcu)();
++
++		if (x86_pci_cfg_blocked(domain, bus))
++			return 0;
++		return __raw_pci_write(domain, bus, devfn, reg, len, val);
++	}
++	return __raw_pci_write(domain, bus, devfn, reg, len, val);
++}
++
+ static int pci_read(struct pci_bus *bus, unsigned int devfn, int where, int size, u32 *value)
+ {
+ 	return raw_pci_read(pci_domain_nr(bus), bus->number,
+diff --git a/drivers/pci/pci-driver.c b/drivers/pci/pci-driver.c
+index e16aa59dd..5c9bd8cc1 100644
+--- a/drivers/pci/pci-driver.c
++++ b/drivers/pci/pci-driver.c
+@@ -1398,6 +1398,16 @@ static int pci_pm_runtime_resume(struct device *dev)
+ 	pci_power_t prev_state = pci_dev->current_state;
+ 	int error = 0;
+ 
++	/*
++	 * A platform-specific bridge can require a power sequence before
++	 * the PCI core restores configuration space.
++	 */
++	if (pci_dev->driver && pci_dev->driver->runtime_resume_early) {
++		error = pci_dev->driver->runtime_resume_early(pci_dev);
++		if (error)
++			return error;
++	}
++
+ 	/*
+ 	 * Restoring config space is necessary even if the device is not bound
+ 	 * to a driver because although we left it in D0, it may have gone to
+diff --git a/drivers/pci/probe.c b/drivers/pci/probe.c
+index a29fc454e..747e79446 100644
+--- a/drivers/pci/probe.c
++++ b/drivers/pci/probe.c
+@@ -3523,6 +3523,12 @@ void pci_lock_rescan_remove(void)
+ }
+ EXPORT_SYMBOL_GPL(pci_lock_rescan_remove);
+ 
++bool pci_trylock_rescan_remove(void)
++{
++	return mutex_trylock(&pci_rescan_remove_lock);
++}
++EXPORT_SYMBOL_GPL(pci_trylock_rescan_remove);
++
+ void pci_unlock_rescan_remove(void)
+ {
+ 	mutex_unlock(&pci_rescan_remove_lock);
+diff --git a/drivers/thunderbolt/Makefile b/drivers/thunderbolt/Makefile
+index a3f0efc8e..5fef3a9e0 100644
+--- a/drivers/thunderbolt/Makefile
++++ b/drivers/thunderbolt/Makefile
+@@ -5,7 +5,10 @@ thunderbolt-objs := nhi.o ctl.o tb.o switch.o cap.o pci.o path.o tunnel.o eeprom
+ thunderbolt-objs += domain.o dma_port.o icm.o property.o xdomain.o lc.o tmu.o usb4.o
+ thunderbolt-objs += usb4_port.o nvm.o retimer.o quirks.o clx.o
+ 
+-thunderbolt-${CONFIG_ACPI} += acpi.o apple.o
++thunderbolt-${CONFIG_ACPI} += acpi.o
++ifeq ($(CONFIG_ACPI),y)
++thunderbolt-${CONFIG_X86} += apple.o
++endif
+ thunderbolt-$(CONFIG_DEBUG_FS) += debugfs.o
+ thunderbolt-$(CONFIG_USB4_CONFIGFS) += configfs.o
+ thunderbolt-${CONFIG_USB4_KUNIT_TEST} += test.o
+diff --git a/drivers/thunderbolt/apple.c b/drivers/thunderbolt/apple.c
+index 7a20a2e4f..aad7b14b2 100644
+--- a/drivers/thunderbolt/apple.c
++++ b/drivers/thunderbolt/apple.c
+@@ -6,313 +6,417 @@
+ #include <linux/pci.h>
+ #include <linux/platform_data/x86/apple.h>
+ #include <linux/pm_runtime.h>
++#include <linux/rculist.h>
+ #include <linux/usb.h>
+ 
++#include <asm/pci_x86.h>
++
+ #include "nhi.h"
+ #include "tb.h"
+ 
++#define PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_XHCI	0x15e9
++#define PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_XHCI	0x15ec
++
+ #define TB_APPLE_DSB_NHI	PCI_DEVFN(0, 0)
+ #define TB_APPLE_DSB_XHCI	PCI_DEVFN(2, 0)
++#define TB_APPLE_T2_BRIDGE	0x1801
++#define TB_APPLE_MAX_PORTS	4
++#define TB_APPLE_MAX_DSBS	8
+ #define TB_APPLE_AUTOSUSPEND_MS	1000
+ 
++static bool apple_t2_rtd3;
++module_param(apple_t2_rtd3, bool, 0444);
++MODULE_PARM_DESC(apple_t2_rtd3, "Enable Apple T2 Thunderbolt runtime power control (default off)");
++
+ struct tb_apple_port {
++	struct list_head node;
+ 	struct pci_dev *port;
+-	struct pci_ops *ops;
+ 	struct pci_dev *upsb;
++	struct pci_dev *dsbs[TB_APPLE_MAX_DSBS];
+ 	struct pci_dev *dsb_nhi;
+ 	struct pci_dev *dsb_xhci;
+ 	struct pci_dev *nhi;
+ 	struct pci_dev *xhci;
+ 	struct device_link *links[3];
++	struct x86_pci_cfg_guard *guard;
++	acpi_handle nhi_handle;
++	acpi_handle xhci_handle;
++	unsigned int n_dsbs;
++	unsigned long no_d3;
+ 	bool off;
++	bool disabled;
++	bool software_cm;
++	bool ignoring_children;
+ };
+ 
+-/* Config accesses below an unpowered port raise a CATERR, drop them. */
+-/* Buses added by hotplug inherit these ops, so find the port from the bus. */
+-static struct tb_apple_port *tb_apple_bus_port(struct pci_bus *bus)
++static LIST_HEAD(tb_apple_active);
++static struct pci_dev *tb_apple_ports[TB_APPLE_MAX_PORTS];
++static unsigned long tb_apple_failed_ports;
++static struct pci_dev *tb_apple_probing;
++static bool tb_apple_registered;
++
++bool tb_apple_is_t2(void)
+ {
+-	while (bus->parent && !pci_is_root_bus(bus->parent))
+-		bus = bus->parent;
++	static const struct pci_device_id ids[] = {
++		{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, TB_APPLE_T2_BRIDGE) },
++		{ }
++	};
+ 
+-	return bus->self ? pci_get_drvdata(bus->self) : NULL;
++	return x86_apple_machine && pci_dev_present(ids);
+ }
+ 
+-static int tb_apple_read(struct pci_bus *bus, unsigned int devfn, int where,
+-			 int size, u32 *val)
++bool tb_apple_icl_rpm(struct tb_nhi *nhi)
+ {
+-	struct tb_apple_port *tap = tb_apple_bus_port(bus);
+-
+-	if (!tap || READ_ONCE(tap->off)) {
+-		PCI_SET_ERROR_RESPONSE(val);
+-		return tap ? PCIBIOS_SUCCESSFUL : PCIBIOS_DEVICE_NOT_FOUND;
+-	}
++	struct pci_dev *pdev = to_pci_dev(nhi->dev);
+ 
+-	return tap->ops->read(bus, devfn, where, size, val);
++	return apple_t2_rtd3 && tb_apple_is_t2() &&
++	       pdev->vendor == PCI_VENDOR_ID_INTEL &&
++	       (pdev->device == PCI_DEVICE_ID_INTEL_ICL_NHI0 ||
++		pdev->device == PCI_DEVICE_ID_INTEL_ICL_NHI1);
+ }
+ 
+-static int tb_apple_write(struct pci_bus *bus, unsigned int devfn, int where,
+-			  int size, u32 val)
++static bool tb_apple_titan_nhi(struct pci_dev *pdev)
+ {
+-	struct tb_apple_port *tap = tb_apple_bus_port(bus);
++	return pdev->vendor == PCI_VENDOR_ID_INTEL &&
++	       (pdev->device == PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_NHI ||
++		pdev->device == PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_NHI);
++}
+ 
+-	if (!tap)
+-		return PCIBIOS_DEVICE_NOT_FOUND;
+-	if (READ_ONCE(tap->off))
+-		return PCIBIOS_SUCCESSFUL;
++static struct tb_apple_port *tb_apple_find_nhi(struct tb_nhi *nhi)
++{
++	struct tb_apple_port *tap;
+ 
+-	return tap->ops->write(bus, devfn, where, size, val);
++	list_for_each_entry_rcu(tap, &tb_apple_active, node) {
++		if (&tap->nhi->dev == nhi->dev)
++			return tap;
++	}
++	return NULL;
+ }
+ 
+-static struct pci_ops tb_apple_ops = {
+-	.read = tb_apple_read,
+-	.write = tb_apple_write,
+-};
+-
+-/* Callers hold pci_lock_rescan_remove(), no bus is added or removed. */
+-static void tb_apple_swap_ops(struct pci_bus *bus, struct pci_ops *from,
+-			      struct pci_ops *to)
++bool tb_apple_host_rpm(struct tb_nhi *nhi)
+ {
+-	struct pci_bus *child;
++	bool active;
+ 
+-	if (bus->ops == from)
+-		bus->ops = to;
++	if (!apple_t2_rtd3 || !tb_apple_titan_nhi(to_pci_dev(nhi->dev)))
++		return false;
+ 
+-	list_for_each_entry(child, &bus->children, node)
+-		tb_apple_swap_ops(child, from, to);
++	rcu_read_lock();
++	active = tb_apple_find_nhi(nhi) != NULL;
++	rcu_read_unlock();
++	return active;
+ }
+ 
+-static void tb_apple_wrap_buses(struct tb_apple_port *tap)
++void tb_apple_set_software_cm(struct tb_nhi *nhi)
+ {
+-	tap->ops = tap->port->subordinate->ops;
+-	tb_apple_swap_ops(tap->port->subordinate, tap->ops, &tb_apple_ops);
+-}
++	struct tb_apple_port *tap;
+ 
+-static void tb_apple_unwrap_buses(struct tb_apple_port *tap)
+-{
+-	tb_apple_swap_ops(tap->port->subordinate, &tb_apple_ops, tap->ops);
++	if (!apple_t2_rtd3 || !tb_apple_titan_nhi(to_pci_dev(nhi->dev)))
++		return;
++
++	rcu_read_lock();
++	tap = tb_apple_find_nhi(nhi);
++	if (tap)
++		WRITE_ONCE(tap->software_cm, true);
++	rcu_read_unlock();
+ }
+ 
+-static int tb_apple_set_power(struct pci_dev *pdev, int state)
++static int tb_apple_usb_dev(struct usb_device *udev, void *data)
+ {
+-	int ret;
+-
+-	ret = acpi_device_set_power(ACPI_COMPANION(&pdev->dev), state);
+-	if (ret)
+-		pci_warn(pdev, "cannot set ACPI power state D%d: %d\n",
+-			 state, ret);
+-	return ret;
++	return udev->parent && udev->bus->controller == data;
+ }
+ 
+-static void tb_apple_rtpc(struct pci_dev *pdev, bool on)
++static bool tb_apple_usb_attached(struct pci_dev *xhci)
+ {
+-	acpi_status status;
+-
+-	status = acpi_execute_simple_method(ACPI_HANDLE(&pdev->dev), "RTPC", on);
+-	if (ACPI_FAILURE(status))
+-		pci_warn(pdev, "cannot evaluate RTPC(%d): %s\n", on,
+-			 acpi_format_exception(status));
++	return IS_REACHABLE(CONFIG_USB) &&
++	       usb_for_each_dev(&xhci->dev, tb_apple_usb_dev);
+ }
+ 
+-#define tb_apple_for_each_dev(tap, pdev)				\
+-	list_for_each_entry(pdev, &(tap)->upsb->subordinate->devices,	\
+-			    bus_list)
+-
+-static void tb_apple_set_tree_state(struct tb_apple_port *tap,
+-				    pci_power_t state)
++bool tb_apple_usb_busy(struct tb_nhi *nhi)
+ {
+-	struct pci_dev *dsb;
++	struct tb_apple_port *tap;
++	struct pci_dev *xhci = NULL;
++	bool busy;
++
++	rcu_read_lock();
++	tap = tb_apple_find_nhi(nhi);
++	if (tap)
++		xhci = pci_dev_get(tap->xhci);
++	rcu_read_unlock();
++	if (!xhci)
++		return false;
+ 
+-	tap->upsb->current_state = state;
+-	tb_apple_for_each_dev(tap, dsb)
+-		dsb->current_state = state;
++	busy = !pm_runtime_suspended(&xhci->dev) || tb_apple_usb_attached(xhci);
++	pci_dev_put(xhci);
++	return busy;
+ }
+ 
+-static int tb_apple_usb_dev(struct usb_device *udev, void *data)
++static int tb_apple_set_power(struct pci_dev *pdev, int state)
+ {
+-	return udev->parent && udev->bus->controller == data;
++	int ret;
++
++	ret = acpi_device_set_power(ACPI_COMPANION(&pdev->dev), state);
++	if (ret)
++		pci_warn(pdev, "cannot set ACPI power state D%d: %d\n", state, ret);
++	return ret;
+ }
+ 
+-/* Autosuspended USB devices and hotplug port devices need the rails. */
+-static bool tb_apple_busy(struct tb_apple_port *tap)
++static int tb_apple_rtpc(acpi_handle handle, bool on)
+ {
+-	struct pci_dev *dsb;
+-
+-	if (usb_for_each_dev(&tap->xhci->dev, tb_apple_usb_dev))
+-		return true;
+-
+-	tb_apple_for_each_dev(tap, dsb)
+-		if (dsb->subordinate && dsb != tap->dsb_nhi &&
+-		    dsb != tap->dsb_xhci &&
+-		    !list_empty(&dsb->subordinate->devices))
+-			return true;
++	acpi_status status;
+ 
+-	return false;
++	status = acpi_execute_simple_method(handle, "RTPC", on);
++	if (ACPI_FAILURE(status)) {
++		acpi_handle_warn(handle, "cannot evaluate RTPC(%d): %s\n", on,
++				 acpi_format_exception(status));
++		return -EIO;
++	}
++	return 0;
+ }
+ 
+-static void tb_apple_pme_poll(struct tb_apple_port *tap, bool on)
++static bool tb_apple_has_ps(struct pci_dev *pdev)
+ {
+-	pci_power_t state = on ? PCI_D3hot : PCI_D3cold;
++	struct acpi_device *adev = ACPI_COMPANION(&pdev->dev);
+ 
+-	tap->nhi->pme_poll = on;
+-	tap->xhci->pme_poll = on;
+-	tap->nhi->current_state = state;
+-	tap->xhci->current_state = state;
++	return adev && acpi_device_power_manageable(adev);
+ }
+ 
+-/*
+- * As IOPCIFamily: _PS3 then PMCSR D3 on the way down, bus numbers, _PS0,
+- * PMCSR D0 and the saved config space on the way up.
+- */
+-static void tb_apple_pmcsr(struct pci_dev *pdev, u16 state)
++static int tb_apple_pmcsr(struct pci_dev *pdev, u16 state)
+ {
+ 	u16 ctrl;
+ 
+ 	if (!pdev->pm_cap)
+-		return;
++		return 0;
+ 
+-	pci_read_config_word(pdev, pdev->pm_cap + PCI_PM_CTRL, &ctrl);
+-	if (state == PCI_D0)
+-		ctrl = PCI_PM_CTRL_PME_STATUS | PCI_D0;
+-	else
+-		ctrl = (ctrl & ~(PCI_PM_CTRL_STATE_MASK |
+-				 PCI_PM_CTRL_PME_STATUS)) | state;
+-	pci_write_config_word(pdev, pdev->pm_cap + PCI_PM_CTRL, ctrl);
++	if (pci_read_config_word(pdev, pdev->pm_cap + PCI_PM_CTRL, &ctrl) ||
++	    PCI_POSSIBLE_ERROR(ctrl))
++		return -EIO;
++	ctrl &= ~(PCI_PM_CTRL_STATE_MASK | PCI_PM_CTRL_PME_STATUS);
++	ctrl |= state;
++	if (pci_write_config_word(pdev, pdev->pm_cap + PCI_PM_CTRL, ctrl))
++		return -EIO;
+ 	msleep(10);
++	return 0;
+ }
+ 
+-static bool tb_apple_has_ps(struct pci_dev *pdev)
++static int tb_apple_bridge_off(struct pci_dev *pdev)
+ {
+-	struct acpi_device *adev = ACPI_COMPANION(&pdev->dev);
++	int ret;
+ 
+-	return adev && acpi_device_power_manageable(adev);
+-}
++	if (tb_apple_has_ps(pdev)) {
++		ret = tb_apple_set_power(pdev, ACPI_STATE_D3_HOT);
++		if (ret)
++			return ret;
++	}
+ 
+-static void tb_apple_bridge_off(struct pci_dev *pdev)
+-{
+-	if (tb_apple_has_ps(pdev))
+-		tb_apple_set_power(pdev, ACPI_STATE_D3_HOT);
+-	tb_apple_pmcsr(pdev, PCI_D3hot);
+-	pdev->current_state = PCI_D3hot;
++	ret = tb_apple_pmcsr(pdev, PCI_D3hot);
++	if (!ret)
++		pdev->current_state = PCI_D3hot;
++	return ret;
+ }
+ 
+-static void tb_apple_bridge_on(struct pci_dev *pdev)
++static int tb_apple_bridge_on(struct pci_dev *pdev)
+ {
+ 	u32 saved = pdev->saved_config_space[PCI_PRIMARY_BUS / 4];
+ 	u32 bus;
++	int ret;
++
++	if (pci_read_config_dword(pdev, PCI_PRIMARY_BUS, &bus))
++		return -EIO;
++	if (!(bus & 0xffffff) &&
++	    pci_write_config_dword(pdev, PCI_PRIMARY_BUS, saved))
++		return -EIO;
+ 
+-	pci_read_config_dword(pdev, PCI_PRIMARY_BUS, &bus);
+-	if (!(bus & 0xffffff))
+-		pci_write_config_dword(pdev, PCI_PRIMARY_BUS, saved);
++	if (tb_apple_has_ps(pdev)) {
++		ret = tb_apple_set_power(pdev, ACPI_STATE_D0);
++		if (ret)
++			return ret;
++	}
++	ret = tb_apple_pmcsr(pdev, PCI_D0);
++	if (ret)
++		return ret;
+ 
+-	if (tb_apple_has_ps(pdev))
+-		tb_apple_set_power(pdev, ACPI_STATE_D0);
+-	tb_apple_pmcsr(pdev, PCI_D0);
+-	/* The MSI message is only written back to a function in D0. */
+ 	pdev->current_state = PCI_D0;
+ 	pci_restore_state(pdev);
++	return 0;
+ }
+ 
+-/*
+- * RTPC releases both functions, the root port _PS3 then takes the link to
+- * L2/L3, powers the PEG PHY down and cuts the rails.
+- */
+-static int tb_apple_power_off(struct tb_apple_port *tap)
++static int tb_apple_power_on(struct tb_apple_port *tap)
+ {
+-	struct pci_dev *dsb;
+-	int ret;
++	int i, ret;
+ 
+-	if (tb_apple_busy(tap)) {
+-		pm_runtime_mark_last_busy(&tap->port->dev);
+-		return -EBUSY;
++	x86_pci_cfg_guard_transition(tap->guard);
++	ret = tb_apple_bridge_on(tap->port);
++	if (ret)
++		goto out;
++	ret = tb_apple_rtpc(tap->nhi_handle, true);
++	if (ret)
++		goto out;
++	ret = tb_apple_rtpc(tap->xhci_handle, true);
++	if (ret)
++		goto out;
++	ret = tb_apple_bridge_on(tap->upsb);
++	if (ret)
++		goto out;
++	for (i = 0; i < tap->n_dsbs; i++) {
++		ret = tb_apple_bridge_on(tap->dsbs[i]);
++		if (ret)
++			goto out;
+ 	}
+ 
+-	/* PME polling would touch the functions while their links go down. */
+-	tb_apple_pme_poll(tap, false);
+-
+-	pci_save_state(tap->upsb);
+-	tb_apple_for_each_dev(tap, dsb)
+-		pci_save_state(dsb);
++	tap->port->current_state = PCI_D0;
++	tap->off = false;
++	pci_dbg(tap->port, "Thunderbolt controller powered on\n");
++out:
++	x86_pci_cfg_guard_finish(tap->guard, tap->off);
++	return ret;
++}
+ 
+-	ret = pci_save_state(tap->port);
+-	if (ret) {
+-		tb_apple_pme_poll(tap, true);
+-		return ret;
+-	}
++/* The caller holds the PCI rescan/remove lock. */
++static bool tb_apple_busy(struct tb_apple_port *tap)
++{
++	struct pci_dev *pdev;
++	unsigned int count = 0;
++	int i;
+ 
+-	tb_apple_rtpc(tap->nhi, false);
+-	tb_apple_rtpc(tap->xhci, false);
++	if (READ_ONCE(tap->disabled) || !READ_ONCE(tap->software_cm) ||
++	    !READ_ONCE(tap->nhi->driver) ||
++	    !READ_ONCE(tap->xhci->driver) ||
++	    !pm_runtime_suspended(&tap->nhi->dev) ||
++	    !pm_runtime_suspended(&tap->xhci->dev) ||
++	    tb_apple_usb_attached(tap->xhci))
++		return true;
+ 
+-	/* xHCI rail first, a bounce of the other rail raises a hotplug GPE. */
+-	tb_apple_bridge_off(tap->dsb_xhci);
+-	tb_apple_for_each_dev(tap, dsb)
+-		if (dsb != tap->dsb_xhci)
+-			tb_apple_bridge_off(dsb);
+-	tb_apple_bridge_off(tap->upsb);
++	if (!tap->upsb->subordinate ||
++	    !tap->dsb_nhi->subordinate || !tap->dsb_xhci->subordinate ||
++	    !list_is_singular(&tap->port->subordinate->devices) ||
++	    !list_is_singular(&tap->dsb_nhi->subordinate->devices) ||
++	    !list_is_singular(&tap->dsb_xhci->subordinate->devices))
++		return true;
+ 
+-	ret = tb_apple_set_power(tap->port, ACPI_STATE_D3_HOT);
+-	if (ret) {
+-		tb_apple_bridge_on(tap->upsb);
+-		tb_apple_for_each_dev(tap, dsb)
+-			tb_apple_bridge_on(dsb);
+-		tb_apple_rtpc(tap->nhi, true);
+-		tb_apple_rtpc(tap->xhci, true);
+-		tb_apple_pme_poll(tap, true);
+-		return ret;
++	list_for_each_entry(pdev, &tap->upsb->subordinate->devices, bus_list) {
++		for (i = 0; i < tap->n_dsbs && tap->dsbs[i] != pdev; i++)
++			;
++		if (i == tap->n_dsbs)
++			return true;
++		count++;
++		if (pdev != tap->dsb_nhi && pdev != tap->dsb_xhci &&
++		    pdev->subordinate && !list_empty(&pdev->subordinate->devices))
++			return true;
+ 	}
+ 
+-	WRITE_ONCE(tap->off, true);
+-	tb_apple_set_tree_state(tap, PCI_D3cold);
+-
+-	tap->port->current_state = PCI_D3hot;
+-	pci_info(tap->port, "Thunderbolt controller powered off\n");
+-
+-	return 0;
++	return count != tap->n_dsbs;
+ }
+ 
+-/* The root port _PS0 already ran, the upstream port _PS0 turns the rails on. */
+-static void tb_apple_power_on(struct tb_apple_port *tap)
++static int tb_apple_power_off(struct tb_apple_port *tap)
+ {
+-	struct pci_dev *dsb;
++	int i, ret;
+ 
+-	tb_apple_rtpc(tap->nhi, true);
+-	tb_apple_rtpc(tap->xhci, true);
++	ret = pci_save_state(tap->port);
++	if (ret)
++		return ret;
++	ret = pci_save_state(tap->upsb);
++	if (ret)
++		return ret;
++	for (i = 0; i < tap->n_dsbs; i++) {
++		ret = pci_save_state(tap->dsbs[i]);
++		if (ret)
++			return ret;
++	}
++
++	x86_pci_cfg_guard_transition(tap->guard);
++	tap->off = true;
++	ret = tb_apple_rtpc(tap->nhi_handle, false);
++	if (ret)
++		goto recover;
++	ret = tb_apple_rtpc(tap->xhci_handle, false);
++	if (ret)
++		goto recover;
+ 
+-	WRITE_ONCE(tap->off, false);
+-	tb_apple_bridge_on(tap->upsb);
+-	tb_apple_for_each_dev(tap, dsb)
+-		tb_apple_bridge_on(dsb);
++	/* Release the xHCI rail first to avoid a spurious hotplug GPE. */
++	ret = tb_apple_bridge_off(tap->dsb_xhci);
++	if (ret)
++		goto recover;
++	for (i = 0; i < tap->n_dsbs; i++) {
++		if (tap->dsbs[i] == tap->dsb_xhci)
++			continue;
++		ret = tb_apple_bridge_off(tap->dsbs[i]);
++		if (ret)
++			goto recover;
++	}
++	ret = tb_apple_bridge_off(tap->upsb);
++	if (ret)
++		goto recover;
++	ret = tb_apple_set_power(tap->port, ACPI_STATE_D3_HOT);
++	if (ret)
++		goto recover;
+ 
+-	tap->nhi->pme_poll = true;
+-	tap->xhci->pme_poll = true;
++	tap->port->current_state = PCI_D3hot;
++	tap->upsb->current_state = PCI_D3cold;
++	for (i = 0; i < tap->n_dsbs; i++)
++		tap->dsbs[i]->current_state = PCI_D3cold;
++	tap->nhi->current_state = PCI_D3cold;
++	tap->xhci->current_state = PCI_D3cold;
++	x86_pci_cfg_guard_finish(tap->guard, true);
++	pci_dbg(tap->port, "Thunderbolt controller powered off\n");
++	return 0;
+ 
+-	pci_info(tap->port, "Thunderbolt controller powered on\n");
++recover:
++	/* Keep the supplier suspended if recovery could not restore the rails. */
++	WRITE_ONCE(tap->disabled, true);
++	if (tb_apple_power_on(tap)) {
++		pci_err(tap->port, "Thunderbolt power recovery failed\n");
++		if (!tap->port->state_saved)
++			pci_save_state(tap->port);
++		return 0;
++	}
++	return ret;
+ }
+ 
+ static int tb_apple_runtime_suspend(struct device *dev)
+ {
+-	return tb_apple_power_off(dev_get_drvdata(dev));
++	struct tb_apple_port *tap = dev_get_drvdata(dev);
++	int ret = -EBUSY;
++
++	/* PCI remove and rescan can wait for runtime PM under this lock. */
++	if (pci_trylock_rescan_remove()) {
++		if (!tb_apple_busy(tap))
++			ret = tb_apple_power_off(tap);
++		pci_unlock_rescan_remove();
++	}
++	if (ret == -EBUSY)
++		pm_runtime_mark_last_busy(dev);
++	return ret;
+ }
+ 
+-static int tb_apple_runtime_resume(struct device *dev)
++static int tb_apple_runtime_resume_early(struct pci_dev *port)
+ {
+-	struct tb_apple_port *tap = dev_get_drvdata(dev);
++	struct tb_apple_port *tap = pci_get_drvdata(port);
+ 
+-	if (tap->off)
+-		tb_apple_power_on(tap);
+-	return 0;
++	return tap->off ? tb_apple_power_on(tap) : 0;
+ }
+ 
+-/* System sleep runs with the controller on, as without this driver. */
+ static int tb_apple_prepare(struct device *dev)
+ {
+ 	struct tb_apple_port *tap = dev_get_drvdata(dev);
++	int ret;
+ 
+-	pm_runtime_resume(&tap->nhi->dev);
+-	pm_runtime_resume(&tap->xhci->dev);
+-	return 0;
++	ret = pm_runtime_resume_and_get(dev);
++	if (ret < 0)
++		return ret;
++	ret = pm_runtime_resume(&tap->nhi->dev);
++	if (ret >= 0)
++		ret = pm_runtime_resume(&tap->xhci->dev);
++	if (ret < 0)
++		pm_runtime_put_autosuspend(dev);
++	return ret < 0 ? ret : 0;
+ }
+ 
+-/* Keep the root port out of D3 across system sleep. */
++static void tb_apple_complete(struct device *dev)
++{
++	pm_runtime_put_autosuspend(dev);
++}
++
++/* Keep the root port in D0 across suspend, freeze and hibernate. */
+ static int tb_apple_suspend_noirq(struct device *dev)
+ {
+ 	return pci_save_state(to_pci_dev(dev));
+@@ -320,14 +424,13 @@ static int tb_apple_suspend_noirq(struct device *dev)
+ 
+ static const struct dev_pm_ops tb_apple_pm_ops = {
+ 	.prepare = tb_apple_prepare,
++	.complete = tb_apple_complete,
+ 	.suspend_noirq = tb_apple_suspend_noirq,
+ 	.freeze_noirq = tb_apple_suspend_noirq,
+ 	.poweroff_noirq = tb_apple_suspend_noirq,
+ 	.runtime_suspend = tb_apple_runtime_suspend,
+-	.runtime_resume = tb_apple_runtime_resume,
+ };
+ 
+-/* A plug while the controller is off raises a Bus Check on the NHI. */
+ static void tb_apple_notify(acpi_handle handle, u32 event, void *data)
+ {
+ 	struct tb_apple_port *tap = data;
+@@ -335,6 +438,8 @@ static void tb_apple_notify(acpi_handle handle, u32 event, void *data)
+ 	if (event != ACPI_NOTIFY_BUS_CHECK)
+ 		return;
+ 
++	pm_runtime_mark_last_busy(&tap->port->dev);
++	pm_request_resume(&tap->port->dev);
+ 	pm_request_resume(&tap->nhi->dev);
+ 	pm_request_resume(&tap->xhci->dev);
+ }
+@@ -342,11 +447,15 @@ static void tb_apple_notify(acpi_handle handle, u32 event, void *data)
+ static int tb_apple_link(struct tb_apple_port *tap, struct pci_dev *consumer,
+ 			 struct pci_dev *supplier, int i)
+ {
+-	pm_runtime_get_sync(&consumer->dev);
++	int ret;
++
++	ret = pm_runtime_resume_and_get(&consumer->dev);
++	if (ret < 0)
++		return ret;
+ 	tap->links[i] = device_link_add(&consumer->dev, &supplier->dev,
+-					DL_FLAG_STATELESS | DL_FLAG_PM_RUNTIME |
+-					DL_FLAG_RPM_ACTIVE);
+-	pm_runtime_put(&consumer->dev);
++				       DL_FLAG_STATELESS | DL_FLAG_PM_RUNTIME |
++				       DL_FLAG_RPM_ACTIVE);
++	pm_runtime_put_autosuspend(&consumer->dev);
+ 
+ 	return tap->links[i] ? 0 : -EINVAL;
+ }
+@@ -355,154 +464,249 @@ static void tb_apple_unlink(struct tb_apple_port *tap)
+ {
+ 	int i;
+ 
+-	for (i = 0; i < ARRAY_SIZE(tap->links); i++) {
++	for (i = ARRAY_SIZE(tap->links) - 1; i >= 0; i--) {
+ 		if (tap->links[i])
+ 			device_link_del(tap->links[i]);
+-		tap->links[i] = NULL;
+ 	}
+ }
+ 
+-static struct pci_dev *tb_apple_child(struct pci_dev *bridge,
+-				      unsigned int devfn)
++static struct pci_dev *tb_apple_child(struct pci_dev *bridge, unsigned int devfn)
+ {
+-	struct pci_dev *pdev;
+-
+ 	if (!bridge || !bridge->subordinate)
+ 		return NULL;
++	return pci_get_slot(bridge->subordinate, devfn);
++}
+ 
+-	list_for_each_entry(pdev, &bridge->subordinate->devices, bus_list)
+-		if (pdev->devfn == devfn)
+-			return pdev;
+-
+-	return NULL;
++static bool tb_apple_bridge(struct pci_dev *pdev, int type)
++{
++	return pdev && pdev->vendor == PCI_VENDOR_ID_INTEL &&
++	       pci_is_pcie(pdev) && pci_pcie_type(pdev) == type &&
++	       pdev->subordinate;
+ }
+ 
+ static bool tb_apple_has_method(struct pci_dev *pdev, char *method)
+ {
+-	acpi_handle handle = pdev ? ACPI_HANDLE(&pdev->dev) : NULL;
++	acpi_handle handle = ACPI_HANDLE(&pdev->dev);
+ 
+ 	return handle && acpi_has_method(handle, method);
+ }
+ 
++static void tb_apple_put_tree(struct tb_apple_port *tap)
++{
++	int i;
++
++	for (i = 0; i < tap->n_dsbs; i++)
++		pci_dev_put(tap->dsbs[i]);
++	pci_dev_put(tap->xhci);
++	pci_dev_put(tap->nhi);
++	pci_dev_put(tap->dsb_xhci);
++	pci_dev_put(tap->dsb_nhi);
++	pci_dev_put(tap->upsb);
++}
++
++/* Called during explicit attach or discovery with PCI topology serialized. */
+ static bool tb_apple_find(struct pci_dev *port, struct tb_apple_port *tap)
+ {
+-	if (!x86_apple_machine || port->vendor != PCI_VENDOR_ID_INTEL ||
+-	    pci_pcie_type(port) != PCI_EXP_TYPE_ROOT_PORT)
++	struct pci_dev *pdev;
++
++	if (!tb_apple_bridge(port, PCI_EXP_TYPE_ROOT_PORT) ||
++	    !pci_is_root_bus(port->bus) || port->is_hotplug_bridge ||
++	    !tb_apple_has_ps(port) || !tb_apple_has_method(port, "_PS0") ||
++	    !tb_apple_has_method(port, "_PS3"))
+ 		return false;
+ 
+ 	tap->port = port;
+ 	tap->upsb = tb_apple_child(port, PCI_DEVFN(0, 0));
++	if (!tb_apple_bridge(tap->upsb, PCI_EXP_TYPE_UPSTREAM) ||
++	    !tb_apple_has_ps(tap->upsb) ||
++	    !tb_apple_has_method(tap->upsb, "_PS0"))
++		return false;
++
+ 	tap->dsb_nhi = tb_apple_child(tap->upsb, TB_APPLE_DSB_NHI);
+ 	tap->dsb_xhci = tb_apple_child(tap->upsb, TB_APPLE_DSB_XHCI);
++	if (!tb_apple_bridge(tap->dsb_nhi, PCI_EXP_TYPE_DOWNSTREAM) ||
++	    !tb_apple_bridge(tap->dsb_xhci, PCI_EXP_TYPE_DOWNSTREAM))
++		return false;
++
+ 	tap->nhi = tb_apple_child(tap->dsb_nhi, PCI_DEVFN(0, 0));
+ 	tap->xhci = tb_apple_child(tap->dsb_xhci, PCI_DEVFN(0, 0));
++	if (!tap->nhi || !tap->xhci || !tb_apple_titan_nhi(tap->nhi) ||
++	    tap->xhci->vendor != PCI_VENDOR_ID_INTEL ||
++	    tap->xhci->class != PCI_CLASS_SERIAL_USB_XHCI ||
++	    (tap->xhci->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_XHCI &&
++	     tap->xhci->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_XHCI))
++		return false;
+ 
+-	if (!tap->nhi || !tap->xhci ||
+-	    (tap->nhi->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_NHI &&
+-	     tap->nhi->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_NHI))
++	if (!tb_apple_has_method(tap->dsb_nhi, "_PS3") ||
++	    !tb_apple_has_method(tap->dsb_xhci, "_PS3") ||
++	    !tb_apple_has_method(tap->nhi, "RTPC") ||
++	    !tb_apple_has_method(tap->xhci, "RTPC"))
+ 		return false;
+ 
+-	return tb_apple_has_method(port, "_PS3") &&
+-	       tb_apple_has_method(tap->upsb, "_PS0") &&
+-	       tb_apple_has_method(tap->dsb_nhi, "_PS3") &&
+-	       tb_apple_has_method(tap->dsb_xhci, "_PS3") &&
+-	       tb_apple_has_method(tap->nhi, "RTPC") &&
+-	       tb_apple_has_method(tap->xhci, "RTPC");
++	list_for_each_entry(pdev, &tap->upsb->subordinate->devices, bus_list) {
++		if (!tb_apple_bridge(pdev, PCI_EXP_TYPE_DOWNSTREAM) ||
++		    tap->n_dsbs == ARRAY_SIZE(tap->dsbs))
++			return false;
++		tap->dsbs[tap->n_dsbs++] = pci_dev_get(pdev);
++	}
++	return true;
+ }
+ 
+-/*
+- * pcieport would run the Darwin _PS3 and _PS0 of the bridges in the wrong
+- * order, keep them in D0 and runtime active.
+- */
+-static void tb_apple_hold(struct pci_dev *pdev, bool hold)
++static struct pci_dev *tb_apple_bridge_at(struct tb_apple_port *tap, int i)
++{
++	return i ? tap->dsbs[i - 1] : tap->upsb;
++}
++
++static void tb_apple_release_bridges(struct tb_apple_port *tap, int count)
+ {
+-	if (hold) {
++	while (count--) {
++		struct pci_dev *pdev = tb_apple_bridge_at(tap, count);
++
++		if (!test_bit(count, &tap->no_d3))
++			pdev->dev_flags &= ~PCI_DEV_FLAGS_NO_D3;
++		pm_runtime_put_autosuspend(&pdev->dev);
++	}
++}
++
++static int tb_apple_hold_bridges(struct tb_apple_port *tap)
++{
++	int i, ret;
++
++	for (i = 0; i <= tap->n_dsbs; i++) {
++		struct pci_dev *pdev = tb_apple_bridge_at(tap, i);
++
++		ret = pm_runtime_resume_and_get(&pdev->dev);
++		if (ret < 0) {
++			tb_apple_release_bridges(tap, i);
++			return ret;
++		}
++		if (pdev->dev_flags & PCI_DEV_FLAGS_NO_D3)
++			set_bit(i, &tap->no_d3);
+ 		pdev->dev_flags |= PCI_DEV_FLAGS_NO_D3;
+-		pm_runtime_forbid(&pdev->dev);
+-	} else {
+-		pdev->dev_flags &= ~PCI_DEV_FLAGS_NO_D3;
+-		if (pdev->dev.driver)
+-			pm_runtime_allow(&pdev->dev);
+ 	}
++	return 0;
+ }
+ 
+-static void tb_apple_hold_bridges(struct tb_apple_port *tap, bool hold)
++static int tb_apple_install_notify(acpi_handle handle, struct tb_apple_port *tap)
+ {
+-	struct pci_dev *dsb;
++	acpi_status status;
+ 
+-	tb_apple_for_each_dev(tap, dsb)
+-		tb_apple_hold(dsb, hold);
+-	tb_apple_hold(tap->upsb, hold);
++	status = acpi_install_notify_handler(handle, ACPI_SYSTEM_NOTIFY,
++					     tb_apple_notify, tap);
++	if (ACPI_FAILURE(status)) {
++		acpi_handle_warn(handle, "cannot install Thunderbolt notify: %s\n",
++				 acpi_format_exception(status));
++		return -EIO;
++	}
++	return 0;
+ }
+ 
+ static int tb_apple_probe(struct pci_dev *port, const struct pci_device_id *id)
+ {
+ 	struct tb_apple_port *tap;
+-	acpi_status status;
+-	int ret;
++	int ret = -ENODEV;
+ 
++	if (READ_ONCE(tb_apple_probing) != port)
++		return -ENODEV;
+ 	tap = devm_kzalloc(&port->dev, sizeof(*tap), GFP_KERNEL);
+ 	if (!tap)
+ 		return -ENOMEM;
+-
+ 	if (!tb_apple_find(port, tap))
+-		return -ENODEV;
+-
+-	pci_set_drvdata(port, tap);
+-	tb_apple_hold_bridges(tap, true);
++		goto put_tree;
+ 
+-	tb_apple_wrap_buses(tap);
++	ret = pci_enable_device(port);
++	if (ret)
++		goto put_tree;
++	pci_set_master(port);
+ 
+-	status = acpi_install_notify_handler(ACPI_HANDLE(&tap->nhi->dev),
+-					     ACPI_SYSTEM_NOTIFY,
+-					     tb_apple_notify, tap);
+-	if (ACPI_FAILURE(status)) {
+-		tb_apple_unwrap_buses(tap);
+-		tb_apple_hold_bridges(tap, false);
+-		return -EIO;
++	tap->guard = x86_pci_cfg_guard_add(port->subordinate);
++	if (IS_ERR(tap->guard)) {
++		ret = PTR_ERR(tap->guard);
++		goto disable_port;
+ 	}
+ 
+-	/* PME polling needs active bridges, the port follows NHI and xHCI. */
+-	pm_suspend_ignore_children(&port->dev, true);
++	ret = tb_apple_hold_bridges(tap);
++	if (ret)
++		goto remove_guard;
++	tap->nhi_handle = ACPI_HANDLE(&tap->nhi->dev);
++	tap->xhci_handle = ACPI_HANDLE(&tap->xhci->dev);
++	ret = tb_apple_install_notify(tap->nhi_handle, tap);
++	if (ret)
++		goto release_bridges;
++	ret = tb_apple_install_notify(tap->xhci_handle, tap);
++	if (ret)
++		goto remove_nhi_notify;
++
+ 	ret = tb_apple_link(tap, tap->xhci, tap->nhi, 0);
+ 	if (!ret)
+ 		ret = tb_apple_link(tap, tap->nhi, port, 1);
+ 	if (!ret)
+ 		ret = tb_apple_link(tap, tap->xhci, port, 2);
+-	if (ret) {
+-		tb_apple_unlink(tap);
+-		acpi_remove_notify_handler(ACPI_HANDLE(&tap->nhi->dev),
+-					   ACPI_SYSTEM_NOTIFY, tb_apple_notify);
+-		tb_apple_unwrap_buses(tap);
+-		tb_apple_hold_bridges(tap, false);
+-		return ret;
+-	}
++	if (ret)
++		goto unlink;
+ 
++	pci_set_drvdata(port, tap);
++	list_add_rcu(&tap->node, &tb_apple_active);
++	tap->ignoring_children = port->dev.power.ignore_children;
++	pm_suspend_ignore_children(&port->dev, true);
++	dev_pm_set_driver_flags(&port->dev, DPM_FLAG_NO_DIRECT_COMPLETE |
++					   DPM_FLAG_SMART_PREPARE);
+ 	pm_runtime_set_autosuspend_delay(&port->dev, TB_APPLE_AUTOSUSPEND_MS);
+ 	pm_runtime_use_autosuspend(&port->dev);
+ 	pm_runtime_mark_last_busy(&port->dev);
+ 	pm_runtime_put_autosuspend(&port->dev);
+ 	pm_runtime_allow(&port->dev);
+-
+ 	pci_info(port, "Thunderbolt runtime power control enabled\n");
+ 	return 0;
++
++unlink:
++	tb_apple_unlink(tap);
++	acpi_remove_notify_handler(tap->xhci_handle, ACPI_SYSTEM_NOTIFY,
++				   tb_apple_notify);
++remove_nhi_notify:
++	acpi_remove_notify_handler(tap->nhi_handle, ACPI_SYSTEM_NOTIFY,
++				   tb_apple_notify);
++release_bridges:
++	tb_apple_release_bridges(tap, tap->n_dsbs + 1);
++remove_guard:
++	x86_pci_cfg_guard_remove(tap->guard);
++disable_port:
++	pci_disable_device(port);
++put_tree:
++	tb_apple_put_tree(tap);
++	return ret;
+ }
+ 
+ static void tb_apple_remove(struct pci_dev *port)
+ {
+ 	struct tb_apple_port *tap = pci_get_drvdata(port);
++	int i;
+ 
++	WRITE_ONCE(tap->disabled, true);
+ 	pm_runtime_forbid(&port->dev);
+ 	pm_runtime_get_noresume(&port->dev);
+ 	pm_runtime_dont_use_autosuspend(&port->dev);
+-
++	pm_suspend_ignore_children(&port->dev, tap->ignoring_children);
++
++	acpi_remove_notify_handler(tap->xhci_handle, ACPI_SYSTEM_NOTIFY,
++				   tb_apple_notify);
++	acpi_remove_notify_handler(tap->nhi_handle, ACPI_SYSTEM_NOTIFY,
++				   tb_apple_notify);
++	list_del_rcu(&tap->node);
++	synchronize_rcu();
+ 	tb_apple_unlink(tap);
+-	pm_suspend_ignore_children(&port->dev, false);
+-
+-	acpi_remove_notify_handler(ACPI_HANDLE(&tap->nhi->dev),
+-				   ACPI_SYSTEM_NOTIFY, tb_apple_notify);
+-	tb_apple_unwrap_buses(tap);
+-	tb_apple_hold_bridges(tap, false);
++	tb_apple_release_bridges(tap, tap->n_dsbs + 1);
++	if (!tap->off)
++		x86_pci_cfg_guard_remove(tap->guard);
++	else {
++		for (i = 0; i < ARRAY_SIZE(tb_apple_ports); i++) {
++			if (tb_apple_ports[i] == port)
++				set_bit(i, &tb_apple_failed_ports);
++		}
++		pci_err(port, "keeping inaccessible Thunderbolt buses blocked until reboot\n");
++	}
++	pci_disable_device(port);
++	tb_apple_put_tree(tap);
+ }
+ 
+ static const struct pci_device_id tb_apple_ids[] = {
+@@ -519,101 +723,145 @@ static struct pci_driver tb_apple_driver = {
+ 	.id_table = tb_apple_ids,
+ 	.probe = tb_apple_probe,
+ 	.remove = tb_apple_remove,
+-	.driver.pm = &tb_apple_pm_ops,
++	.runtime_resume_early = tb_apple_runtime_resume_early,
++	.driver = {
++		.pm = &tb_apple_pm_ops,
++		.suppress_bind_attrs = true,
++	},
+ };
+ 
+-/* Router runtime suspend stops the xHCI behind the same link controller. */
+-bool tb_apple_usb_busy(struct tb_nhi *nhi)
++/* Keep native PCIe port services on any root port that provides them. */
++static int tb_apple_port_service(struct device *dev, void *data)
+ {
+-	struct pci_dev *dsb = pci_upstream_bridge(to_pci_dev(nhi->dev));
+-	struct pci_dev *upsb = dsb ? pci_upstream_bridge(dsb) : NULL;
+-	struct pci_dev *xhci;
+-
+-	xhci = tb_apple_child(tb_apple_child(upsb, TB_APPLE_DSB_XHCI),
+-			      PCI_DEVFN(0, 0));
+-	if (!xhci)
+-		return false;
+-
+-	return !pm_runtime_suspended(&xhci->dev) ||
+-	       usb_for_each_dev(&xhci->dev, tb_apple_usb_dev);
++	return dev->bus && !dev_is_pci(dev);
+ }
+ 
+-bool tb_apple_host_rpm(struct tb_nhi *nhi)
++static void tb_apple_rebind(struct pci_dev *port)
+ {
+-	struct pci_dev *pdev = to_pci_dev(nhi->dev);
+-
+-	if (!x86_apple_machine)
+-		return false;
++	int ret;
+ 
+-	if (pdev->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_NHI &&
+-	    pdev->device != PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_NHI)
+-		return false;
++	if (pci_dev_is_disconnected(port) || !device_is_registered(&port->dev))
++		return;
+ 
+-	return acpi_has_method(ACPI_HANDLE(nhi->dev), "RTPC");
++	ret = device_attach(&port->dev);
++	if (ret <= 0)
++		pci_warn(port, "could not restore PCIe port driver: %d\n", ret);
+ }
+ 
+-#define TB_APPLE_MAX_PORTS	4
+-
+-static struct pci_dev *tb_apple_ports[TB_APPLE_MAX_PORTS];
+-
+-/* pcieport has no service on these root ports, take them over. */
+ static void tb_apple_take_ports(void)
+ {
+-	struct tb_apple_port tap;
+-	struct pci_dev *pdev = NULL;
++	struct pci_dev *port = NULL;
+ 	int n = 0;
+ 
+ 	while (n < TB_APPLE_MAX_PORTS &&
+-	       (pdev = pci_get_class(PCI_CLASS_BRIDGE_PCI_NORMAL, pdev))) {
+-		if (!tb_apple_find(pdev, &tap))
++	       (port = pci_get_class(PCI_CLASS_BRIDGE_PCI_NORMAL, port))) {
++		struct tb_apple_port tap = {};
++		bool match;
++
++		match = tb_apple_find(port, &tap);
++		tb_apple_put_tree(&tap);
++		if (!match || device_has_driver_override(&port->dev) ||
++		    device_for_each_child(&port->dev, NULL, tb_apple_port_service))
+ 			continue;
+-		if (pdev->dev.driver &&
+-		    strcmp(pdev->dev.driver->name, "pcieport"))
++
++		device_lock(&port->dev);
++		match = !port->dev.driver ||
++			!strcmp(port->dev.driver->name, "pcieport");
++		device_unlock(&port->dev);
++		if (!match)
+ 			continue;
+ 
+-		device_set_driver_override(&pdev->dev, tb_apple_driver.name);
+-		device_release_driver(&pdev->dev);
+-		tb_apple_ports[n++] = pci_dev_get(pdev);
++		device_release_driver(&port->dev);
++		WRITE_ONCE(tb_apple_probing, port);
++		match = !device_driver_attach(&tb_apple_driver.driver, &port->dev);
++		WRITE_ONCE(tb_apple_probing, NULL);
++		if (match && READ_ONCE(port->driver) == &tb_apple_driver)
++			tb_apple_ports[n++] = pci_dev_get(port);
++		else
++			tb_apple_rebind(port);
+ 	}
+-	pci_dev_put(pdev);
++	pci_dev_put(port);
+ }
+ 
+-static void tb_apple_return_ports(void)
++/*
++ * A fixed member of the controller can be unbound or removed.
++ * Prevent another power cut and bring the subtree up before teardown.
++ */
++static int tb_apple_pci_notify(struct notifier_block *nb, unsigned long event,
++			       void *data)
+ {
++	struct device *dev = data;
++	struct pci_dev *port = NULL;
++	struct tb_apple_port *tap;
+ 	int i;
+ 
+-	for (i = 0; i < TB_APPLE_MAX_PORTS && tb_apple_ports[i]; i++) {
+-		device_set_driver_override(&tb_apple_ports[i]->dev, NULL);
+-		if (device_attach(&tb_apple_ports[i]->dev) < 0)
+-			pci_warn(tb_apple_ports[i], "cannot rebind pcieport\n");
+-		pci_dev_put(tb_apple_ports[i]);
+-		tb_apple_ports[i] = NULL;
++	if (event != BUS_NOTIFY_DEL_DEVICE && event != BUS_NOTIFY_UNBIND_DRIVER)
++		return NOTIFY_DONE;
++
++	rcu_read_lock();
++	list_for_each_entry_rcu(tap, &tb_apple_active, node) {
++		bool member = dev == &tap->nhi->dev || dev == &tap->xhci->dev ||
++			      dev == &tap->upsb->dev;
++
++		for (i = 0; i < tap->n_dsbs; i++)
++			member |= dev == &tap->dsbs[i]->dev;
++		if (member) {
++			WRITE_ONCE(tap->disabled, true);
++			port = pci_dev_get(tap->port);
++			break;
++		}
++	}
++	rcu_read_unlock();
++	if (port) {
++		pm_runtime_resume(&port->dev);
++		pci_dev_put(port);
+ 	}
++	return NOTIFY_DONE;
+ }
+ 
++static struct notifier_block tb_apple_pci_nb = {
++	.notifier_call = tb_apple_pci_notify,
++};
++
+ int tb_apple_power_init(void)
+ {
+ 	int ret;
+ 
+-	if (!x86_apple_machine)
++	if (!apple_t2_rtd3 || !IS_ENABLED(CONFIG_PM) ||
++	    !IS_REACHABLE(CONFIG_USB) || !tb_apple_is_t2())
+ 		return 0;
+ 
+-	tb_apple_take_ports();
+-	pci_lock_rescan_remove();
++	ret = bus_register_notifier(&pci_bus_type, &tb_apple_pci_nb);
++	if (ret)
++		return ret;
+ 	ret = pci_register_driver(&tb_apple_driver);
++	if (ret) {
++		bus_unregister_notifier(&pci_bus_type, &tb_apple_pci_nb);
++		return ret;
++	}
++
++	tb_apple_registered = true;
++	pci_lock_rescan_remove();
++	tb_apple_take_ports();
+ 	pci_unlock_rescan_remove();
+-	if (ret)
+-		tb_apple_return_ports();
+-	return ret;
++	return 0;
+ }
+ 
+ void tb_apple_power_exit(void)
+ {
+-	if (!x86_apple_machine)
++	int i;
++
++	if (!tb_apple_registered)
+ 		return;
+ 
+ 	pci_lock_rescan_remove();
+ 	pci_unregister_driver(&tb_apple_driver);
++	for (i = 0; i < ARRAY_SIZE(tb_apple_ports) && tb_apple_ports[i]; i++) {
++		if (!test_bit(i, &tb_apple_failed_ports))
++			tb_apple_rebind(tb_apple_ports[i]);
++		pci_dev_put(tb_apple_ports[i]);
++		tb_apple_ports[i] = NULL;
++	}
+ 	pci_unlock_rescan_remove();
+-	tb_apple_return_ports();
++	bus_unregister_notifier(&pci_bus_type, &tb_apple_pci_nb);
+ }
+diff --git a/drivers/thunderbolt/pci.c b/drivers/thunderbolt/pci.c
+index abe17bb0c..7564b7d88 100644
+--- a/drivers/thunderbolt/pci.c
++++ b/drivers/thunderbolt/pci.c
+@@ -622,15 +622,15 @@ static int __init nhi_init(void)
+ 	if (ret)
+ 		return ret;
+ 
+-	ret = pci_register_driver(&nhi_driver);
++	ret = tb_apple_power_init();
+ 	if (ret) {
+-		tb_domain_exit();
+-		return ret;
++		/* Keep normal Thunderbolt available when runtime power setup fails. */
++		pr_warn("thunderbolt: Apple T2 runtime power setup failed: %d\n", ret);
+ 	}
+ 
+-	ret = tb_apple_power_init();
++	ret = pci_register_driver(&nhi_driver);
+ 	if (ret) {
+-		pci_unregister_driver(&nhi_driver);
++		tb_apple_power_exit();
+ 		tb_domain_exit();
+ 	}
+ 
+@@ -639,8 +639,8 @@ static int __init nhi_init(void)
+ 
+ static void __exit nhi_unload(void)
+ {
+-	tb_apple_power_exit();
+ 	pci_unregister_driver(&nhi_driver);
++	tb_apple_power_exit();
+ 	tb_domain_exit();
+ }
+ 
+diff --git a/drivers/thunderbolt/tb.c b/drivers/thunderbolt/tb.c
+index d039d9721..a47de6a83 100644
+--- a/drivers/thunderbolt/tb.c
++++ b/drivers/thunderbolt/tb.c
+@@ -10,7 +10,6 @@
+ #include <linux/errno.h>
+ #include <linux/delay.h>
+ #include <linux/pm_runtime.h>
+-#include <linux/acpi.h>
+ #include <linux/platform_data/x86/apple.h>
+ 
+ #include "tb.h"
+@@ -3045,13 +3044,15 @@ static int tb_start(struct tb *tb, bool reset)
+ 	 * implement the necessary router operations.
+ 	 */
+ 	tb->root_switch->no_nvm_upgrade = !tb_switch_is_usb4(tb->root_switch);
++	tb_apple_set_software_cm(tb->nhi);
+ 	/*
+ 	 * USB4 routers, Ice Lake integrated routers (the firmware connection
+ 	 * manager reports RTD3 for them too) and Apple T2 Titan Ridge hosts
+ 	 * support runtime PM.
+ 	 */
+ 	tb->root_switch->rpm = tb_switch_is_usb4(tb->root_switch) ||
+-			       tb_switch_is_ice_lake(tb->root_switch) ||
++			       (tb_switch_is_ice_lake(tb->root_switch) &&
++				tb_apple_icl_rpm(tb->nhi)) ||
+ 			       tb_apple_host_rpm(tb->nhi);
+ 
+ 	ret = tb_switch_configure(tb->root_switch);
+@@ -3276,17 +3277,19 @@ static int tb_has_remote(struct device *dev, void *data)
+ static int tb_runtime_suspend(struct tb *tb)
+ {
+ 	struct tb_cm *tcm = tb_priv(tb);
++	bool apple_titan = tb_apple_host_rpm(tb->nhi);
+ 
+-	/* TB3 device routers do not hold the host up, Apple hosts lose power */
+-	if ((!tb_switch_is_usb4(tb->root_switch) &&
++	mutex_lock(&tb->lock);
++	/* TB3 device routers do not hold the host up while connected. */
++	if (((apple_titan || (tb_switch_is_ice_lake(tb->root_switch) &&
++			      tb_apple_icl_rpm(tb->nhi))) &&
+ 	     device_for_each_child(&tb->root_switch->dev, NULL, tb_has_remote)) ||
+-	    (tb_apple_host_rpm(tb->nhi) && tb_apple_usb_busy(tb->nhi))) {
+-		/* A busy return alone cancels the autosuspend */
++	    (apple_titan && tb_apple_usb_busy(tb->nhi))) {
++		mutex_unlock(&tb->lock);
+ 		pm_runtime_mark_last_busy(tb->nhi->dev);
+ 		return -EBUSY;
+ 	}
+ 
+-	mutex_lock(&tb->lock);
+ 	/*
+ 	 * The below call only releases DP resources to allow exiting and
+ 	 * re-entering redrive mode.
+@@ -3362,35 +3365,31 @@ static const struct tb_cm_ops tb_cm_ops = {
+  * downstream ports and the NHI so that the device core will make sure
+  * NHI is resumed first before the rest.
+  */
+-static bool tb_apple_is_trp(struct pci_dev *pdev)
+-{
+-	struct acpi_device *adev = ACPI_COMPANION(&pdev->dev);
+-	const char *bid = adev ? acpi_device_bid(adev) : NULL;
+-
+-	return bid && !strncmp(bid, "TRP", 3);
+-}
+-
+-/* Apple names the Ice Lake Thunderbolt root ports TRP0-3 and has no _DSD */
+ static bool tb_apple_add_icl_links(struct tb_nhi *nhi)
+ {
+ 	struct pci_dev *nhi_pdev = to_pci_dev(nhi->dev);
+-	struct pci_dev *pdev;
++	struct pci_dev *pdev = NULL;
++	unsigned int first;
+ 	bool ret = false;
+ 
+-	list_for_each_entry(pdev, &nhi_pdev->bus->devices, bus_list) {
++	if (!pci_is_root_bus(nhi_pdev->bus))
++		return false;
++
++	/* Each integrated NHI serves exactly its own pair of root ports. */
++	first = nhi_pdev->device == PCI_DEVICE_ID_INTEL_ICL_NHI0 ? 0x8a1d : 0x8a21;
++	for_each_pci_dev(pdev) {
+ 		const struct device_link *link;
+ 
+-		if (!pci_is_pcie(pdev) ||
+-		    pci_pcie_type(pdev) != PCI_EXP_TYPE_ROOT_PORT ||
+-		    !tb_apple_is_trp(pdev))
++		if (pdev->bus != nhi_pdev->bus || pdev->vendor != PCI_VENDOR_ID_INTEL ||
++		    (pdev->device != first && pdev->device != first + 2) ||
++		    !pci_is_pcie(pdev) || pci_pcie_type(pdev) != PCI_EXP_TYPE_ROOT_PORT)
+ 			continue;
+ 
+ 		link = device_link_add(&pdev->dev, nhi->dev,
+ 				       DL_FLAG_AUTOREMOVE_SUPPLIER |
+ 				       DL_FLAG_PM_RUNTIME);
+ 		if (link) {
+-			dev_dbg(nhi->dev, "created link from %s\n",
+-				dev_name(&pdev->dev));
++			dev_dbg(nhi->dev, "created link from %s\n", dev_name(&pdev->dev));
+ 			ret = true;
+ 		} else {
+ 			dev_warn(nhi->dev, "device link creation from %s failed\n",
+@@ -3405,7 +3404,7 @@ static bool tb_apple_add_links(struct tb_nhi *nhi)
+ {
+ 	struct pci_dev *nhi_pdev = to_pci_dev(nhi->dev);
+ 	u32 flags = DL_FLAG_AUTOREMOVE_SUPPLIER | DL_FLAG_PM_RUNTIME;
+-	struct pci_dev *upstream, *pdev;
++	struct pci_dev *upstream, *pdev = NULL;
+ 	bool ret;
+ 
+ 	if (!x86_apple_machine)
+@@ -3416,12 +3415,15 @@ static bool tb_apple_add_links(struct tb_nhi *nhi)
+ 	case PCI_DEVICE_ID_INTEL_CACTUS_RIDGE_4C:
+ 	case PCI_DEVICE_ID_INTEL_FALCON_RIDGE_2C_NHI:
+ 	case PCI_DEVICE_ID_INTEL_FALCON_RIDGE_4C_NHI:
++		break;
+ 	case PCI_DEVICE_ID_INTEL_TITAN_RIDGE_2C_NHI:
+ 	case PCI_DEVICE_ID_INTEL_TITAN_RIDGE_4C_NHI:
++		if (!tb_apple_is_t2())
++			return false;
+ 		break;
+ 	case PCI_DEVICE_ID_INTEL_ICL_NHI0:
+ 	case PCI_DEVICE_ID_INTEL_ICL_NHI1:
+-		return tb_apple_add_icl_links(nhi);
++		return tb_apple_is_t2() && tb_apple_add_icl_links(nhi);
+ 	default:
+ 		return false;
+ 	}
+@@ -3435,7 +3437,7 @@ static bool tb_apple_add_links(struct tb_nhi *nhi)
+ 		upstream = pci_upstream_bridge(upstream);
+ 	}
+ 
+-	if (!upstream)
++	if (!upstream || !upstream->subordinate)
+ 		return false;
+ 
+ 	/* Titan Ridge hotplug ports never suspend, links only order resume */
+@@ -3448,10 +3450,10 @@ static bool tb_apple_add_links(struct tb_nhi *nhi)
+ 	 * sleep.
+ 	 */
+ 	ret = false;
+-	for_each_pci_bridge(pdev, upstream->subordinate) {
++	for_each_pci_dev(pdev) {
+ 		const struct device_link *link;
+ 
+-		if (!pci_is_pcie(pdev))
++		if (pdev->bus != upstream->subordinate || !pci_is_pcie(pdev))
+ 			continue;
+ 		if (pci_pcie_type(pdev) != PCI_EXP_TYPE_DOWNSTREAM ||
+ 		    !pdev->is_pciehp)
+diff --git a/drivers/thunderbolt/tb.h b/drivers/thunderbolt/tb.h
+index b486a9c90..c592aef55 100644
+--- a/drivers/thunderbolt/tb.h
++++ b/drivers/thunderbolt/tb.h
+@@ -1540,11 +1540,6 @@ int tb_acpi_init(void);
+ void tb_acpi_exit(void);
+ int tb_acpi_power_on_retimers(struct tb_port *port);
+ int tb_acpi_power_off_retimers(struct tb_port *port);
+-
+-bool tb_apple_host_rpm(struct tb_nhi *nhi);
+-bool tb_apple_usb_busy(struct tb_nhi *nhi);
+-int tb_apple_power_init(void);
+-void tb_apple_power_exit(void);
+ #else
+ static inline bool tb_acpi_add_links(struct tb_nhi *nhi) { return false; }
+ 
+@@ -1558,8 +1553,21 @@ static inline int tb_acpi_init(void) { return 0; }
+ static inline void tb_acpi_exit(void) { }
+ static inline int tb_acpi_power_on_retimers(struct tb_port *port) { return 0; }
+ static inline int tb_acpi_power_off_retimers(struct tb_port *port) { return 0; }
++#endif
+ 
++#if defined(CONFIG_ACPI) && defined(CONFIG_X86)
++bool tb_apple_is_t2(void);
++bool tb_apple_icl_rpm(struct tb_nhi *nhi);
++bool tb_apple_host_rpm(struct tb_nhi *nhi);
++void tb_apple_set_software_cm(struct tb_nhi *nhi);
++bool tb_apple_usb_busy(struct tb_nhi *nhi);
++int tb_apple_power_init(void);
++void tb_apple_power_exit(void);
++#else
++static inline bool tb_apple_is_t2(void) { return false; }
++static inline bool tb_apple_icl_rpm(struct tb_nhi *nhi) { return false; }
+ static inline bool tb_apple_host_rpm(struct tb_nhi *nhi) { return false; }
++static inline void tb_apple_set_software_cm(struct tb_nhi *nhi) { }
+ static inline bool tb_apple_usb_busy(struct tb_nhi *nhi) { return false; }
+ static inline int tb_apple_power_init(void) { return 0; }
+ static inline void tb_apple_power_exit(void) { }
+diff --git a/include/linux/pci.h b/include/linux/pci.h
+index 678f7c2eb..a9caf4e80 100644
+--- a/include/linux/pci.h
++++ b/include/linux/pci.h
+@@ -1007,6 +1007,7 @@ struct module;
+  *		Useful for enabling wake-on-lan (NIC) or changing
+  *		the power state of a device before reboot.
+  *		e.g. drivers/net/e100.c.
++ * @runtime_resume_early: Optional driver callback before PCI runtime config restore.
+  * @sriov_configure: Optional driver callback to allow configuration of
+  *		number of VFs to enable via sysfs "sriov_numvfs" file.
+  * @sriov_set_msix_vec_count: PF Driver callback to change number of MSI-X
+@@ -1037,6 +1038,7 @@ struct pci_driver {
+ 	int  (*suspend)(struct pci_dev *dev, pm_message_t state);	/* Device suspended */
+ 	int  (*resume)(struct pci_dev *dev);	/* Device woken up */
+ 	void (*shutdown)(struct pci_dev *dev);
++	int (*runtime_resume_early)(struct pci_dev *dev);
+ 	int  (*sriov_configure)(struct pci_dev *dev, int num_vfs); /* On PF */
+ 	int  (*sriov_set_msix_vec_count)(struct pci_dev *vf, int msix_vec_count); /* On PF */
+ 	u32  (*sriov_get_vf_total_msix)(struct pci_dev *pf);
+@@ -1555,6 +1557,7 @@ void set_pcie_hotplug_bridge(struct pci_dev *pdev);
+ /* Functions for PCI Hotplug drivers to use */
+ unsigned int pci_rescan_bus(struct pci_bus *bus);
+ void pci_lock_rescan_remove(void);
++bool pci_trylock_rescan_remove(void);
+ void pci_unlock_rescan_remove(void);
+ 
+ /* Vital Product Data routines */
